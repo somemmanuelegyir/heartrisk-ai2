@@ -1,0 +1,3045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+  <title>HeartRisk AI · Learn. Understand. Protect.</title>
+  <!-- External libraries (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Internal CSS -->
+  <style>
+    /* ----- CSS Variables & Design System ----- */
+    :root {
+      --navy: #0b1e33;
+      --navy-light: #122b44;
+      --medical-blue: #1e6f9f;
+      --blue-soft: #e5f0f9;
+      --white: #ffffff;
+      --soft-red: #d94f4f;
+      --soft-red-light: #fce9e9;
+      --neutral-50: #f8fafc;
+      --neutral-100: #f1f5f9;
+      --neutral-200: #e2e8f0;
+      --neutral-300: #cbd5e1;
+      --neutral-600: #475569;
+      --neutral-800: #1e293b;
+      --radius-card: 1.25rem;
+      --radius-sm: 0.75rem;
+      --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.03), 0 1px 2px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+      --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --transition: all 0.2s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--neutral-50);
+      color: var(--neutral-800);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 2rem;
+    }
+
+    /* ----- Global Styles ----- */
+    .app-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    h1, h2, h3, h4 {
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--navy);
+      letter-spacing: -0.01em;
+    }
+
+    a {
+      color: var(--medical-blue);
+      text-decoration: none;
+    }
+
+    button {
+      cursor: pointer;
+      font-family: inherit;
+      border: none;
+      background: none;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.65rem 1.25rem;
+      border-radius: 2rem;
+      font-weight: 500;
+      font-size: 0.9rem;
+      transition: var(--transition);
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      color: white;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary:hover {
+      background: var(--navy-light);
+    }
+
+    .btn-outline {
+      border-color: var(--neutral-200);
+      background: white;
+      color: var(--neutral-800);
+    }
+
+    .btn-outline:hover {
+      background: var(--neutral-100);
+    }
+
+    .btn-soft-red {
+      background: var(--soft-red-light);
+      color: var(--soft-red);
+      border: 1px solid var(--soft-red-light);
+    }
+
+    .btn-soft-red:hover {
+      background: #fad4d4;
+    }
+
+    .btn-sm {
+      padding: 0.4rem 0.9rem;
+      font-size: 0.8rem;
+    }
+
+    .card {
+      background: white;
+      border-radius: var(--radius-card);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--neutral-200);
+      transition: var(--transition);
+    }
+
+    .card-hover:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--neutral-300);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      background: var(--blue-soft);
+      color: var(--medical-blue);
+      border-radius: 2rem;
+    }
+
+    /* ----- Application Layout (sidebar + main) ----- */
+    .app-wrapper {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar {
+      display: none;
+    }
+
+    @media (min-width: 1024px) {
+      .app-wrapper {
+        flex-direction: row;
+        gap: 2rem;
+        align-items: flex-start;
+      }
+      .sidebar {
+        display: flex;
+        flex-direction: column;
+        width: 260px;
+        flex-shrink: 0;
+        position: sticky;
+        top: 1.5rem;
+        height: calc(100vh - 3rem);
+        background: var(--navy);
+        border-radius: var(--radius-card);
+        padding: 1.5rem 1rem;
+        color: white;
+        box-shadow: var(--shadow-md);
+      }
+      .main-content {
+        flex: 1;
+        min-width: 0;
+      }
+    }
+
+    /* Sidebar navigation */
+    .sidebar-logo {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+      padding-left: 0.75rem;
+    }
+
+    .sidebar-logo i {
+      color: var(--soft-red);
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      flex: 1;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.7rem 0.75rem;
+      border-radius: var(--radius-sm);
+      color: rgba(255, 255, 255, 0.75);
+      transition: var(--transition);
+      font-weight: 500;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .nav-item i {
+      width: 1.2rem;
+      height: 1.2rem;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: white;
+    }
+
+    .nav-item.active {
+      background: var(--medical-blue);
+      color: white;
+      box-shadow: 0 4px 8px rgba(30, 111, 159, 0.3);
+    }
+
+    /* Mobile navigation */
+    .mobile-nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: white;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--neutral-200);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .mobile-logo {
+      font-size: 1.3rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      color: var(--navy);
+    }
+
+    .hamburger {
+      background: var(--neutral-100);
+      padding: 0.5rem;
+      border-radius: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mobile-menu-panel {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--navy);
+      color: white;
+      z-index: 200;
+      padding: 2rem 1.5rem;
+      display: none;
+      flex-direction: column;
+      gap: 1rem;
+      overflow-y: auto;
+    }
+
+    .mobile-menu-panel.open {
+      display: flex;
+    }
+
+    .mobile-menu-close {
+      align-self: flex-end;
+      color: white;
+      padding: 0.5rem;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      width: 2.5rem;
+      height: 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mobile-nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .mobile-nav-list .nav-item {
+      font-size: 1.1rem;
+      padding: 0.9rem 1rem;
+    }
+
+    /* Main content */
+    .main-content {
+      padding: 1rem 0;
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0.5; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .section-header h1 {
+      font-size: 1.8rem;
+      letter-spacing: -0.02em;
+    }
+
+    /* Responsive grid */
+    .grid-2, .grid-3, .grid-4 {
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    @media (min-width: 640px) {
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: repeat(2, 1fr); }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (min-width: 1024px) {
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+      .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    /* Stat cards */
+    .stat-card {
+      background: white;
+      border-radius: var(--radius-card);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--neutral-200);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--neutral-600);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      font-weight: 600;
+    }
+
+    /* Progress bar */
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: var(--neutral-200);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--medical-blue);
+      border-radius: 10px;
+      transition: width 0.4s ease;
+    }
+
+    /* Heart explorer SVG */
+    .heart-svg-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: white;
+      border-radius: var(--radius-card);
+      padding: 1rem;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--neutral-200);
+      overflow: hidden;
+    }
+
+    .heart-svg-container svg {
+      width: 100%;
+      max-width: 500px;
+      height: auto;
+    }
+
+    .heart-structure {
+      cursor: pointer;
+      transition: var(--transition);
+      fill: #f0e8e8;
+      stroke: #b0a0a0;
+      stroke-width: 1.5;
+    }
+
+    .heart-structure:hover {
+      fill: #fce4e4;
+      stroke: var(--soft-red);
+    }
+
+    .heart-structure.selected {
+      fill: #ffd6d6;
+      stroke: var(--soft-red);
+      stroke-width: 2.5;
+      filter: drop-shadow(0 0 6px rgba(217, 79, 79, 0.4));
+    }
+
+    .heart-label {
+      font-size: 8px;
+      fill: var(--neutral-600);
+      pointer-events: none;
+      font-weight: 500;
+    }
+
+    /* Simulations */
+    .sim-container {
+      background: white;
+      border-radius: var(--radius-card);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--neutral-200);
+    }
+
+    .sim-canvas-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16/9;
+      background: var(--neutral-50);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      margin: 1rem 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--neutral-200);
+    }
+
+    .sim-canvas-wrapper canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .sim-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .sim-controls input[type="range"] {
+      flex: 1;
+      min-width: 120px;
+    }
+
+    /* AI Tutor chat */
+    .chat-container {
+      display: flex;
+      flex-direction: column;
+      height: 500px;
+      background: white;
+      border-radius: var(--radius-card);
+      border: 1px solid var(--neutral-200);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .message {
+      max-width: 85%;
+      padding: 0.75rem 1rem;
+      border-radius: 1rem;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      word-wrap: break-word;
+    }
+
+    .message.user {
+      align-self: flex-end;
+      background: var(--medical-blue);
+      color: white;
+      border-bottom-right-radius: 0.25rem;
+    }
+
+    .message.assistant {
+      align-self: flex-start;
+      background: var(--neutral-100);
+      color: var(--neutral-800);
+      border-bottom-left-radius: 0.25rem;
+    }
+
+    .message.typing {
+      display: flex;
+      gap: 0.2rem;
+      padding: 0.75rem 1rem;
+    }
+
+    .typing-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--neutral-600);
+      border-radius: 50%;
+      animation: pulse 1.2s infinite;
+    }
+
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.4; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1); }
+    }
+
+    .chat-input-area {
+      display: flex;
+      gap: 0.5rem;
+      padding: 0.75rem;
+      border-top: 1px solid var(--neutral-200);
+      background: white;
+    }
+
+    .chat-input-area input {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--neutral-200);
+      border-radius: 2rem;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .chat-input-area input:focus {
+      border-color: var(--medical-blue);
+      box-shadow: 0 0 0 3px rgba(30, 111, 159, 0.1);
+    }
+
+    /* Quiz */
+    .quiz-option {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 0.9rem 1.25rem;
+      margin-bottom: 0.5rem;
+      background: white;
+      border: 2px solid var(--neutral-200);
+      border-radius: var(--radius-sm);
+      transition: var(--transition);
+      font-size: 0.95rem;
+    }
+
+    .quiz-option:hover {
+      border-color: var(--medical-blue);
+      background: var(--blue-soft);
+    }
+
+    .quiz-option.selected {
+      border-color: var(--medical-blue);
+      background: var(--blue-soft);
+    }
+
+    .quiz-option.correct {
+      border-color: #2e7d32;
+      background: #e8f5e9;
+    }
+
+    .quiz-option.incorrect {
+      border-color: var(--soft-red);
+      background: var(--soft-red-light);
+    }
+
+    /* Flashcard */
+    .flashcard {
+      perspective: 1000px;
+      width: 100%;
+      min-height: 220px;
+      cursor: pointer;
+    }
+
+    .flashcard-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 220px;
+      transition: transform 0.5s;
+      transform-style: preserve-3d;
+    }
+
+    .flashcard.flipped .flashcard-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flashcard-front, .flashcard-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: var(--radius-card);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      border: 1px solid var(--neutral-200);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .flashcard-front {
+      background: white;
+      color: var(--navy);
+    }
+
+    .flashcard-back {
+      background: var(--navy);
+      color: white;
+      transform: rotateY(180deg);
+    }
+
+    /* Achievements */
+    .achievement-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem;
+      background: white;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--neutral-200);
+    }
+
+    .achievement-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--blue-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--medical-blue);
+      flex-shrink: 0;
+    }
+
+    .achievement-item.locked .achievement-icon {
+      background: var(--neutral-100);
+      color: var(--neutral-300);
+    }
+
+    .achievement-item.locked {
+      opacity: 0.6;
+    }
+
+    /* Resource library */
+    .resource-card {
+      display: flex;
+      gap: 1rem;
+      padding: 1rem;
+      background: white;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--neutral-200);
+      transition: var(--transition);
+    }
+
+    .resource-card:hover {
+      border-color: var(--medical-blue);
+    }
+
+    .bookmark-btn {
+      margin-left: auto;
+      color: var(--neutral-400);
+      transition: var(--transition);
+    }
+
+    .bookmark-btn.bookmarked {
+      color: var(--soft-red);
+    }
+
+    /* Responsive utilities */
+    .flex {
+      display: flex;
+    }
+
+    .flex-col {
+      flex-direction: column;
+    }
+
+    .items-center {
+      align-items: center;
+    }
+
+    .justify-between {
+      justify-content: space-between;
+    }
+
+    .gap-1 { gap: 0.25rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+    .gap-5 { gap: 1.25rem; }
+
+    .mt-1 { margin-top: 0.25rem; }
+    .mt-2 { margin-top: 0.5rem; }
+    .mt-3 { margin-top: 0.75rem; }
+    .mt-4 { margin-top: 1rem; }
+    .mt-5 { margin-top: 1.5rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
+    .mb-4 { margin-bottom: 1rem; }
+    .mb-5 { margin-bottom: 1.5rem; }
+
+    .text-sm { font-size: 0.875rem; }
+    .text-xs { font-size: 0.75rem; }
+    .text-muted { color: var(--neutral-600); }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+
+    .hidden { display: none !important; }
+
+    /* Loading indicator */
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border: 3px solid var(--neutral-200);
+      border-top-color: var(--medical-blue);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Disclaimer banner */
+    .disclaimer-banner {
+      background: #fff8e1;
+      border-left: 4px solid #ffb300;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      color: #5d4037;
+      margin-bottom: 1rem;
+    }
+
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--navy);
+      color: white;
+      padding: 0.75rem 1.5rem;
+      border-radius: 2rem;
+      font-size: 0.9rem;
+      z-index: 999;
+      box-shadow: var(--shadow-md);
+      animation: slideUp 0.3s ease;
+      max-width: 90vw;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translate(-50%, 20px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 2rem;
+      color: var(--neutral-600);
+      background: var(--neutral-50);
+      border-radius: var(--radius-card);
+      border: 1px dashed var(--neutral-300);
+    }
+
+    /* Accessibility focus */
+    :focus-visible {
+      outline: 2px solid var(--medical-blue);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Mobile navigation bar -->
+  <div class="mobile-nav-bar" id="mobileNavBar">
+    <div class="mobile-logo">
+      <i data-lucide="heart-pulse" style="color: var(--soft-red);"></i> HeartRisk AI
+    </div>
+    <button class="hamburger" id="hamburgerBtn" aria-label="Open menu">
+      <i data-lucide="menu"></i>
+    </button>
+  </div>
+
+  <!-- Mobile menu panel -->
+  <div class="mobile-menu-panel" id="mobileMenuPanel">
+    <button class="mobile-menu-close" id="mobileMenuClose" aria-label="Close menu">
+      <i data-lucide="x"></i>
+    </button>
+    <ul class="mobile-nav-list" id="mobileNavList">
+      <!-- Populated by JS -->
+    </ul>
+  </div>
+
+  <!-- Application wrapper -->
+  <div class="app-container">
+    <div class="app-wrapper">
+      <!-- Desktop sidebar -->
+      <aside class="sidebar" id="desktopSidebar">
+        <div class="sidebar-logo">
+          <i data-lucide="heart-pulse" style="color: var(--soft-red);"></i> HeartRisk AI
+        </div>
+        <ul class="nav-list" id="desktopNavList">
+          <!-- Populated by JS -->
+        </ul>
+        <div style="margin-top: auto; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.1);">
+          <button class="btn btn-outline btn-sm" style="width: 100%; background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.1); color: white;" id="sidebarLogoutBtn">
+            <i data-lucide="log-out"></i> Logout
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main content area -->
+      <main class="main-content" id="mainContent">
+        <!-- All view sections are rendered here by JavaScript -->
+        <div id="appViewsContainer"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast container -->
+  <div id="toastContainer"></div>
+
+  <!-- Internal JavaScript -->
+  <script>
+    // ============================================================
+    // 1. LOCAL STORAGE SYSTEM
+    // ============================================================
+    const StorageManager = {
+      KEYS: {
+        USER: 'heartrisk_user',
+        LESSONS: 'heartrisk_lessons',
+        QUIZZES: 'heartrisk_quizzes',
+        FLASHCARDS: 'heartrisk_flashcards',
+        POINTS: 'heartrisk_points',
+        ACHIEVEMENTS: 'heartrisk_achievements',
+        STREAK: 'heartrisk_streak',
+        PREFERENCES: 'heartrisk_preferences',
+        BOOKMARKS: 'heartrisk_bookmarks',
+        LAST_ACTIVITY: 'heartrisk_last_activity',
+      },
+      
+      get(key, fallback = null) {
+        try {
+          const item = localStorage.getItem(key);
+          return item ? JSON.parse(item) : fallback;
+        } catch (e) {
+          console.warn('Storage read error:', key, e);
+          return fallback;
+        }
+      },
+      
+      set(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+          return true;
+        } catch (e) {
+          console.warn('Storage write error:', key, e);
+          return false;
+        }
+      },
+      
+      remove(key) {
+        try {
+          localStorage.removeItem(key);
+        } catch (e) {
+          console.warn('Storage remove error:', key, e);
+        }
+      },
+      
+      resetAll() {
+        Object.values(this.KEYS).forEach(key => this.remove(key));
+      }
+    };
+
+    // ============================================================
+    // 2. APPLICATION STATE
+    // ============================================================
+    const AppState = {
+      currentUser: StorageManager.get(StorageManager.KEYS.USER, null),
+      currentView: 'dashboard',
+      lessons: StorageManager.get(StorageManager.KEYS.LESSONS, {}),
+      quizzes: StorageManager.get(StorageManager.KEYS.QUIZZES, {}),
+      flashcards: StorageManager.get(StorageManager.KEYS.FLASHCARDS, {}),
+      points: StorageManager.get(StorageManager.KEYS.POINTS, 0),
+      achievements: StorageManager.get(StorageManager.KEYS.ACHIEVEMENTS, []),
+      streak: StorageManager.get(StorageManager.KEYS.STREAK, { count: 0, lastDate: null }),
+      preferences: StorageManager.get(StorageManager.KEYS.PREFERENCES, {
+        theme: 'light',
+        notifications: true,
+        dailyGoal: 3,
+      }),
+      bookmarks: StorageManager.get(StorageManager.KEYS.BOOKMARKS, []),
+      lastActivity: StorageManager.get(StorageManager.KEYS.LAST_ACTIVITY, null),
+      chatHistory: [],
+      chatLoading: false,
+    };
+
+    // Save helpers
+    function saveState(key, value) {
+      AppState[key] = value;
+      const map = {
+        lessons: StorageManager.KEYS.LESSONS,
+        quizzes: StorageManager.KEYS.QUIZZES,
+        flashcards: StorageManager.KEYS.FLASHCARDS,
+        points: StorageManager.KEYS.POINTS,
+        achievements: StorageManager.KEYS.ACHIEVEMENTS,
+        streak: StorageManager.KEYS.STREAK,
+        preferences: StorageManager.KEYS.PREFERENCES,
+        bookmarks: StorageManager.KEYS.BOOKMARKS,
+        lastActivity: StorageManager.KEYS.LAST_ACTIVITY,
+      };
+      if (map[key]) StorageManager.set(map[key], value);
+    }
+
+    // ============================================================
+    // 3. UTILITY FUNCTIONS
+    // ============================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = message;
+      if (type === 'error') toast.style.background = 'var(--soft-red)';
+      if (type === 'success') toast.style.background = '#2e7d32';
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function getTodayString() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    function updateStreak() {
+      const today = getTodayString();
+      const streak = AppState.streak;
+      if (streak.lastDate === today) return;
+      
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      const yesterdayStr = yesterday.toISOString().split('T')[0];
+      
+      if (streak.lastDate === yesterdayStr) {
+        streak.count += 1;
+      } else {
+        streak.count = 1;
+      }
+      streak.lastDate = today;
+      saveState('streak', streak);
+      saveState('lastActivity', today);
+      checkAchievements();
+    }
+
+    function addPoints(amount) {
+      const newPoints = AppState.points + amount;
+      saveState('points', newPoints);
+      checkAchievements();
+    }
+
+    function checkAchievements() {
+      const unlocked = [...AppState.achievements];
+      let changed = false;
+      
+      const allAchievements = [
+        { id: 'first_lesson', name: 'First Lesson', icon: 'book-open', condition: () => Object.keys(AppState.lessons).length >= 1 },
+        { id: 'heart_explorer', name: 'Heart Explorer', icon: 'heart', condition: () => AppState.lessons['explorer_visited'] === true },
+        { id: 'quiz_starter', name: 'Quiz Starter', icon: 'clipboard-check', condition: () => Object.keys(AppState.quizzes).length >= 1 },
+        { id: 'anatomy_master', name: 'Anatomy Master', icon: 'brain', condition: () => Object.keys(AppState.lessons).filter(k => k.startsWith('anatomy')).length >= 3 },
+        { id: 'seven_day_learner', name: 'Seven-Day Learner', icon: 'calendar', condition: () => AppState.streak.count >= 7 },
+        { id: 'cardiovascular_scholar', name: 'Cardiovascular Scholar', icon: 'graduation-cap', condition: () => Object.keys(AppState.lessons).length >= 5 && Object.keys(AppState.quizzes).length >= 3 },
+      ];
+      
+      allAchievements.forEach(a => {
+        if (!unlocked.includes(a.id) && a.condition()) {
+          unlocked.push(a.id);
+          changed = true;
+          showToast(`🏆 Achievement Unlocked: ${a.name}`, 'success');
+        }
+      });
+      
+      if (changed) saveState('achievements', unlocked);
+    }
+
+    // ============================================================
+    // 4. LESSON DATA (Sample Cardiovascular Content)
+    // ============================================================
+    const LESSON_DATA = {
+      anatomy_intro: {
+        title: 'Introduction to the Cardiovascular System',
+        category: 'anatomy',
+        objectives: ['Understand the main components of the cardiovascular system', 'Describe the function of the heart, blood vessels, and blood'],
+        introduction: 'The cardiovascular system, also known as the circulatory system, is a vital network that transports blood, nutrients, oxygen, and hormones throughout the body.',
+        sections: [
+          { heading: 'The Heart', content: 'The heart is a muscular organ roughly the size of a fist. It acts as a pump, driving blood through the blood vessels.' },
+          { heading: 'Blood Vessels', content: 'Arteries carry blood away from the heart, veins carry blood back, and capillaries facilitate exchange of materials.' },
+          { heading: 'Blood', content: 'Blood is a fluid connective tissue that transports oxygen, nutrients, and waste products.' },
+        ],
+        keyTakeaways: ['The cardiovascular system is essential for survival.', 'The heart pumps blood through a closed system of vessels.', 'Blood carries oxygen and nutrients to tissues.'],
+        terms: [{ term: 'Cardiovascular', definition: 'Relating to the heart and blood vessels.' }, { term: 'Circulation', definition: 'Movement of blood through the body.' }],
+        quiz: [
+          { question: 'What is the main function of the cardiovascular system?', options: ['Transport of materials', 'Digestion of food', 'Production of hormones', 'Filtration of air'], correct: 0, explanation: 'The cardiovascular system transports blood, nutrients, and gases.' },
+        ],
+        references: ['WHO – Cardiovascular diseases', 'AHA – What is the cardiovascular system?'],
+      },
+      anatomy_heart: {
+        title: 'Structure of the Human Heart',
+        category: 'anatomy',
+        objectives: ['Identify the four chambers of the heart', 'Describe the major blood vessels connected to the heart'],
+        introduction: 'The human heart has four chambers: two atria (upper) and two ventricles (lower).',
+        sections: [
+          { heading: 'Chambers', content: 'The right atrium receives deoxygenated blood from the body. The right ventricle pumps it to the lungs. The left atrium receives oxygenated blood from the lungs. The left ventricle pumps it to the body.' },
+          { heading: 'Valves', content: 'The tricuspid, pulmonary, mitral, and aortic valves prevent backflow of blood.' },
+        ],
+        keyTakeaways: ['The heart has four chambers.', 'The left ventricle has the thickest wall.'],
+        terms: [{ term: 'Atrium', definition: 'Upper chamber of the heart.' }, { term: 'Ventricle', definition: 'Lower chamber of the heart.' }],
+        quiz: [
+          { question: 'Which chamber pumps blood to the body?', options: ['Right atrium', 'Right ventricle', 'Left atrium', 'Left ventricle'], correct: 3, explanation: 'The left ventricle pumps oxygenated blood to the body.' },
+        ],
+        references: ['Gray’s Anatomy for Students', 'AHA – Heart anatomy'],
+      },
+      anatomy_vessels: {
+        title: 'Blood Vessels',
+        category: 'anatomy',
+        objectives: ['Differentiate arteries, veins, and capillaries'],
+        introduction: 'Blood vessels form a closed network throughout the body.',
+        sections: [
+          { heading: 'Arteries', content: 'Carry blood away from the heart. Thick, muscular walls.' },
+          { heading: 'Veins', content: 'Carry blood toward the heart. Thinner walls, valves present.' },
+          { heading: 'Capillaries', content: 'Microscopic vessels where exchange occurs.' },
+        ],
+        keyTakeaways: ['Arteries = away, Veins = toward', 'Capillaries are exchange vessels.'],
+        terms: [{ term: 'Arteriole', definition: 'Small artery.' }, { term: 'Venule', definition: 'Small vein.' }],
+        quiz: [
+          { question: 'Which vessel type carries blood away from the heart?', options: ['Veins', 'Capillaries', 'Arteries', 'Lymphatics'], correct: 2, explanation: 'Arteries carry blood away from the heart.' },
+        ],
+        references: ['NIH – Blood vessels'],
+      },
+      anatomy_valves: {
+        title: 'Heart Valves',
+        category: 'anatomy',
+        objectives: ['Name the four heart valves and their functions'],
+        introduction: 'Heart valves ensure one-way blood flow through the heart.',
+        sections: [
+          { heading: 'Atrioventricular Valves', content: 'Tricuspid (right) and Mitral (left) valves prevent backflow into atria.' },
+          { heading: 'Semilunar Valves', content: 'Pulmonary and Aortic valves prevent backflow into ventricles.' },
+        ],
+        keyTakeaways: ['AV valves: tricuspid and mitral', 'Semilunar valves: pulmonary and aortic'],
+        terms: [{ term: 'Regurgitation', definition: 'Backflow of blood.' }],
+        quiz: [
+          { question: 'Which valve is between the left atrium and left ventricle?', options: ['Tricuspid', 'Mitral', 'Pulmonary', 'Aortic'], correct: 1, explanation: 'The mitral valve is between the left atrium and left ventricle.' },
+        ],
+        references: ['AHA – Heart valves'],
+      },
+      anatomy_layers: {
+        title: 'Layers of the Heart',
+        category: 'anatomy',
+        objectives: ['Identify the three layers of the heart wall'],
+        introduction: 'The heart wall consists of three layers: epicardium, myocardium, and endocardium.',
+        sections: [
+          { heading: 'Epicardium', content: 'Outer protective layer.' },
+          { heading: 'Myocardium', content: 'Middle muscular layer responsible for contraction.' },
+          { heading: 'Endocardium', content: 'Inner lining of the heart chambers.' },
+        ],
+        keyTakeaways: ['Myocardium is the thickest layer.', 'Endocardium lines the chambers.'],
+        terms: [{ term: 'Pericardium', definition: 'Sac surrounding the heart.' }],
+        quiz: [
+          { question: 'Which layer is the muscular layer of the heart?', options: ['Epicardium', 'Myocardium', 'Endocardium', 'Pericardium'], correct: 1, explanation: 'The myocardium is the muscular layer.' },
+        ],
+        references: ['Histology for Pathologists'],
+      },
+      anatomy_blood_flow: {
+        title: 'Blood Flow Through the Heart',
+        category: 'anatomy',
+        objectives: ['Describe the pathway of blood through the heart'],
+        introduction: 'Blood flows through the heart in a specific sequence to ensure oxygenation.',
+        sections: [
+          { heading: 'Deoxygenated Blood', content: 'Superior/Inferior vena cava → Right atrium → Tricuspid valve → Right ventricle → Pulmonary valve → Pulmonary artery → Lungs' },
+          { heading: 'Oxygenated Blood', content: 'Pulmonary veins → Left atrium → Mitral valve → Left ventricle → Aortic valve → Aorta → Body' },
+        ],
+        keyTakeaways: ['Right side handles deoxygenated blood.', 'Left side handles oxygenated blood.'],
+        terms: [{ term: 'Vena cava', definition: 'Large veins returning blood to the heart.' }],
+        quiz: [
+          { question: 'Blood from the lungs enters which chamber?', options: ['Right atrium', 'Left atrium', 'Right ventricle', 'Left ventricle'], correct: 1, explanation: 'Oxygenated blood returns to the left atrium via pulmonary veins.' },
+        ],
+        references: ['AHA – Blood flow'],
+      },
+      physiology_intro: {
+        title: 'Introduction to Cardiovascular Physiology',
+        category: 'physiology',
+        objectives: ['Understand basic physiological principles of the cardiovascular system'],
+        introduction: 'Cardiovascular physiology studies the function of the heart and blood vessels.',
+        sections: [
+          { heading: 'Cardiac Output', content: 'Cardiac output = Heart rate × Stroke volume.' },
+          { heading: 'Blood Pressure', content: 'Blood pressure is the force exerted by blood against vessel walls.' },
+        ],
+        keyTakeaways: ['CO = HR × SV', 'Blood pressure is regulated by multiple factors.'],
+        terms: [{ term: 'Stroke volume', definition: 'Volume of blood pumped per beat.' }],
+        quiz: [
+          { question: 'What is the formula for cardiac output?', options: ['HR + SV', 'HR × SV', 'HR / SV', 'SV / HR'], correct: 1, explanation: 'Cardiac output = Heart rate × Stroke volume.' },
+        ],
+        references: ['Guyton and Hall Textbook of Medical Physiology'],
+      },
+      physiology_cardiac_cycle: {
+        title: 'The Cardiac Cycle',
+        category: 'physiology',
+        objectives: ['Describe the phases of the cardiac cycle'],
+        introduction: 'The cardiac cycle consists of diastole (relaxation) and systole (contraction).',
+        sections: [
+          { heading: 'Diastole', content: 'Chambers relax and fill with blood.' },
+          { heading: 'Systole', content: 'Ventricles contract and eject blood.' },
+        ],
+        keyTakeaways: ['Diastole = filling', 'Systole = ejection'],
+        terms: [{ term: 'Systole', definition: 'Contraction phase.' }, { term: 'Diastole', definition: 'Relaxation phase.' }],
+        quiz: [
+          { question: 'During which phase do ventricles contract?', options: ['Diastole', 'Systole', 'Both', 'Neither'], correct: 1, explanation: 'Ventricular systole is the contraction phase.' },
+        ],
+        references: ['AHA – Cardiac cycle'],
+      },
+      physiology_heart_rate: {
+        title: 'Heart Rate',
+        category: 'physiology',
+        objectives: ['Define heart rate and factors affecting it'],
+        introduction: 'Heart rate is the number of heartbeats per minute.',
+        sections: [
+          { heading: 'Normal Range', content: 'Resting heart rate for adults is typically 60-100 bpm.' },
+          { heading: 'Factors', content: 'Exercise, stress, medications, and illness can affect heart rate.' },
+        ],
+        keyTakeaways: ['Normal resting HR: 60-100 bpm', 'Athletes may have lower resting HR.'],
+        terms: [{ term: 'Bradycardia', definition: 'Slow heart rate (<60 bpm).' }, { term: 'Tachycardia', definition: 'Fast heart rate (>100 bpm).' }],
+        quiz: [
+          { question: 'What is a typical resting heart rate for adults?', options: ['30-50 bpm', '60-100 bpm', '100-140 bpm', '140-180 bpm'], correct: 1, explanation: 'Normal resting HR is 60-100 bpm.' },
+        ],
+        references: ['AHA – Heart rate'],
+      },
+      physiology_blood_pressure: {
+        title: 'Blood Pressure',
+        category: 'physiology',
+        objectives: ['Understand systolic and diastolic pressure'],
+        introduction: 'Blood pressure is recorded as systolic over diastolic pressure.',
+        sections: [
+          { heading: 'Systolic', content: 'Pressure during ventricular contraction.' },
+          { heading: 'Diastolic', content: 'Pressure during ventricular relaxation.' },
+        ],
+        keyTakeaways: ['Normal BP: <120/80 mmHg', 'Hypertension: ≥130/80 mmHg (according to some guidelines)'],
+        terms: [{ term: 'Sphygmomanometer', definition: 'Device to measure blood pressure.' }],
+        quiz: [
+          { question: 'What does the top number in blood pressure represent?', options: ['Diastolic', 'Systolic', 'Mean arterial', 'Pulse pressure'], correct: 1, explanation: 'The top number is systolic pressure.' },
+        ],
+        references: ['WHO – Hypertension'],
+      },
+      physiology_electrical: {
+        title: 'Electrical Conduction System',
+        category: 'physiology',
+        objectives: ['Describe the electrical pathway of the heart'],
+        introduction: 'The heart has its own electrical system that coordinates contractions.',
+        sections: [
+          { heading: 'SA Node', content: 'The sinoatrial node is the natural pacemaker.' },
+          { heading: 'AV Node', content: 'The atrioventricular node delays the impulse before it reaches the ventricles.' },
+          { heading: 'Bundle of His and Purkinje Fibers', content: 'Conduct the impulse to ventricular muscle.' },
+        ],
+        keyTakeaways: ['SA node initiates heartbeat.', 'AV node allows atria to contract before ventricles.'],
+        terms: [{ term: 'Automaticity', definition: 'Ability to generate electrical impulses.' }],
+        quiz: [
+          { question: 'What is the natural pacemaker of the heart?', options: ['AV node', 'SA node', 'Bundle of His', 'Purkinje fibers'], correct: 1, explanation: 'The SA node is the primary pacemaker.' },
+        ],
+        references: ['AHA – Electrical system'],
+      },
+      disease_hypertension: {
+        title: 'Hypertension',
+        category: 'disease',
+        objectives: ['Define hypertension and its risks'],
+        introduction: 'Hypertension is persistently elevated blood pressure.',
+        sections: [
+          { heading: 'Definition', content: 'Typically defined as blood pressure ≥130/80 mmHg or ≥140/90 mmHg depending on guidelines.' },
+          { heading: 'Risks', content: 'Increases risk of heart disease, stroke, and kidney disease.' },
+        ],
+        keyTakeaways: ['Often called the "silent killer"', 'Lifestyle modifications are first-line treatment.'],
+        terms: [{ term: 'Antihypertensive', definition: 'Medication that lowers blood pressure.' }],
+        quiz: [
+          { question: 'What is a common definition of hypertension?', options: ['≥120/80', '≥130/80', '≥150/90', '≥180/100'], correct: 1, explanation: 'Many guidelines define hypertension as ≥130/80 mmHg.' },
+        ],
+        references: ['WHO – Hypertension', 'AHA – High blood pressure'],
+      },
+      disease_cad: {
+        title: 'Coronary Artery Disease',
+        category: 'disease',
+        objectives: ['Understand coronary artery disease and its causes'],
+        introduction: 'Coronary artery disease is caused by plaque buildup in coronary arteries.',
+        sections: [
+          { heading: 'Atherosclerosis', content: 'Plaque accumulation narrows arteries and reduces blood flow.' },
+          { heading: 'Symptoms', content: 'Angina, shortness of breath, and in severe cases, heart attack.' },
+        ],
+        keyTakeaways: ['Leading cause of death worldwide.', 'Caused by atherosclerosis.'],
+        terms: [{ term: 'Angina', definition: 'Chest pain due to reduced blood flow to the heart.' }],
+        quiz: [
+          { question: 'What is the underlying process in coronary artery disease?', options: ['Infection', 'Atherosclerosis', 'Autoimmunity', 'Tumor growth'], correct: 1, explanation: 'Atherosclerosis is the main process.' },
+        ],
+        references: ['AHA – Coronary artery disease'],
+      },
+      disease_heart_failure: {
+        title: 'Heart Failure',
+        category: 'disease',
+        objectives: ['Define heart failure and its types'],
+        introduction: 'Heart failure occurs when the heart cannot pump blood effectively.',
+        sections: [
+          { heading: 'Systolic vs Diastolic', content: 'Systolic failure: reduced ejection fraction. Diastolic failure: impaired relaxation.' },
+          { heading: 'Symptoms', content: 'Shortness of breath, fatigue, swelling.' },
+        ],
+        keyTakeaways: ['Heart failure does not mean the heart stops.', 'It is a chronic condition.'],
+        terms: [{ term: 'Ejection fraction', definition: 'Percentage of blood pumped out per beat.' }],
+        quiz: [
+          { question: 'What does heart failure mean?', options: ['The heart stops beating', 'The heart cannot pump effectively', 'A heart attack', 'A valve problem'], correct: 1, explanation: 'Heart failure means the heart is unable to pump blood efficiently.' },
+        ],
+        references: ['AHA – Heart failure'],
+      },
+      disease_arrhythmia: {
+        title: 'Arrhythmias',
+        category: 'disease',
+        objectives: ['Understand what arrhythmias are'],
+        introduction: 'Arrhythmias are abnormal heart rhythms.',
+        sections: [
+          { heading: 'Types', content: 'Bradycardia, tachycardia, atrial fibrillation, ventricular fibrillation.' },
+          { heading: 'Causes', content: 'Electrolyte imbalances, heart disease, medications.' },
+        ],
+        keyTakeaways: ['Can be benign or life-threatening.', 'Diagnosed with ECG.'],
+        terms: [{ term: 'ECG', definition: 'Electrocardiogram – records electrical activity of the heart.' }],
+        quiz: [
+          { question: 'What is an arrhythmia?', options: ['Normal heart rhythm', 'Abnormal heart rhythm', 'Heart attack', 'Valve disease'], correct: 1, explanation: 'Arrhythmia means abnormal heart rhythm.' },
+        ],
+        references: ['AHA – Arrhythmia'],
+      },
+      disease_atherosclerosis: {
+        title: 'Atherosclerosis',
+        category: 'disease',
+        objectives: ['Describe the process of atherosclerosis'],
+        introduction: 'Atherosclerosis is the buildup of fats, cholesterol, and other substances in artery walls.',
+        sections: [
+          { heading: 'Plaque Formation', content: 'Plaque can harden and narrow arteries, restricting blood flow.' },
+          { heading: 'Complications', content: 'Heart attack, stroke, peripheral artery disease.' },
+        ],
+        keyTakeaways: ['Atherosclerosis is a progressive disease.', 'It can affect any artery in the body.'],
+        terms: [{ term: 'Plaque', definition: 'Deposit of fatty substances in artery walls.' }],
+        quiz: [
+          { question: 'What is plaque composed of?', options: ['Only cholesterol', 'Fat, cholesterol, and other substances', 'Red blood cells', 'Protein only'], correct: 1, explanation: 'Plaque consists of multiple substances including fat and cholesterol.' },
+        ],
+        references: ['NIH – Atherosclerosis'],
+      },
+      risk_inactivity: {
+        title: 'Physical Inactivity',
+        category: 'risk',
+        objectives: ['Understand the link between inactivity and cardiovascular risk'],
+        introduction: 'Physical inactivity is a major modifiable risk factor for cardiovascular disease.',
+        sections: [
+          { heading: 'Consequences', content: 'Inactivity contributes to obesity, hypertension, and poor lipid profiles.' },
+          { heading: 'Recommendation', content: 'At least 150 minutes of moderate-intensity aerobic activity per week.' },
+        ],
+        keyTakeaways: ['Exercise lowers cardiovascular risk.', 'Even light activity is beneficial.'],
+        terms: [{ term: 'Sedentary lifestyle', definition: 'Lifestyle with little physical activity.' }],
+        quiz: [
+          { question: 'How much moderate activity is recommended per week?', options: ['30 minutes', '75 minutes', '150 minutes', '300 minutes'], correct: 2, explanation: 'Adults should aim for 150 minutes per week.' },
+        ],
+        references: ['WHO – Physical activity guidelines'],
+      },
+      risk_smoking: {
+        title: 'Smoking',
+        category: 'risk',
+        objectives: ['Understand how smoking affects cardiovascular health'],
+        introduction: 'Smoking damages blood vessels and increases risk of heart disease.',
+        sections: [
+          { heading: 'Mechanisms', content: 'Smoking raises blood pressure, damages vessel walls, and promotes plaque formation.' },
+          { heading: 'Benefits of Quitting', content: 'Risk drops significantly within a year of quitting.' },
+        ],
+        keyTakeaways: ['Smoking is a leading cause of CVD.', 'Quitting greatly reduces risk.'],
+        terms: [{ term: 'Nicotine', definition: 'Addictive substance in tobacco that constricts blood vessels.' }],
+        quiz: [
+          { question: 'How does smoking increase cardiovascular risk?', options: ['By lowering blood pressure', 'By damaging blood vessels', 'By improving cholesterol', 'By reducing heart rate'], correct: 1, explanation: 'Smoking damages blood vessels and promotes atherosclerosis.' },
+        ],
+        references: ['CDC – Smoking and heart disease'],
+      },
+      risk_nutrition: {
+        title: 'Unhealthy Nutrition',
+        category: 'risk',
+        objectives: ['Identify dietary factors that affect heart health'],
+        introduction: 'Diet high in saturated fats, trans fats, and sodium increases cardiovascular risk.',
+        sections: [
+          { heading: 'Saturated Fats', content: 'Increase LDL cholesterol.' },
+          { heading: 'Sodium', content: 'Excess sodium raises blood pressure.' },
+        ],
+        keyTakeaways: ['Limit saturated and trans fats.', 'Reduce sodium intake.'],
+        terms: [{ term: 'LDL', definition: 'Low-density lipoprotein – "bad" cholesterol.' }],
+        quiz: [
+          { question: 'Which dietary component raises blood pressure?', options: ['Potassium', 'Sodium', 'Calcium', 'Fiber'], correct: 1, explanation: 'Excess sodium is linked to hypertension.' },
+        ],
+        references: ['AHA – Diet and lifestyle'],
+      },
+      risk_obesity: {
+        title: 'Obesity',
+        category: 'risk',
+        objectives: ['Understand the relationship between obesity and cardiovascular disease'],
+        introduction: 'Obesity is associated with hypertension, diabetes, and dyslipidemia.',
+        sections: [
+          { heading: 'Body Mass Index', content: 'BMI is a screening tool; obesity is defined as BMI ≥30.' },
+          { heading: 'Risks', content: 'Central obesity is particularly harmful.' },
+        ],
+        keyTakeaways: ['Weight loss improves cardiovascular risk factors.', 'Even modest weight loss has benefits.'],
+        terms: [{ term: 'BMI', definition: 'Body Mass Index – weight in kg divided by height in m².' }],
+        quiz: [
+          { question: 'What BMI is considered obese?', options: ['≥18.5', '≥25', '≥30', '≥40'], correct: 2, explanation: 'Obesity is defined as BMI ≥30.' },
+        ],
+        references: ['WHO – Obesity'],
+      },
+      prevention_activity: {
+        title: 'Physical Activity',
+        category: 'prevention',
+        objectives: ['Learn about physical activity for heart health'],
+        introduction: 'Regular physical activity strengthens the heart and improves circulation.',
+        sections: [
+          { heading: 'Aerobic Exercise', content: 'Brisk walking, running, cycling.' },
+          { heading: 'Strength Training', content: 'Improves overall metabolic health.' },
+        ],
+        keyTakeaways: ['Exercise lowers blood pressure.', 'Improves lipid profile.'],
+        terms: [{ term: 'Cardio', definition: 'Aerobic exercise that increases heart rate.' }],
+        quiz: [
+          { question: 'What type of exercise is best for heart health?', options: ['Only strength training', 'Only stretching', 'Aerobic exercise', 'No exercise'], correct: 2, explanation: 'Aerobic exercise is most beneficial for heart health.' },
+        ],
+        references: ['AHA – Exercise recommendations'],
+      },
+      prevention_nutrition: {
+        title: 'Balanced Nutrition',
+        category: 'prevention',
+        objectives: ['Understand heart-healthy dietary patterns'],
+        introduction: 'A heart-healthy diet emphasizes fruits, vegetables, whole grains, and lean proteins.',
+        sections: [
+          { heading: 'Mediterranean Diet', content: 'Rich in olive oil, nuts, fish, and vegetables.' },
+          { heading: 'DASH Diet', content: 'Dietary Approaches to Stop Hypertension.' },
+        ],
+        keyTakeaways: ['Fruits and vegetables are protective.', 'Limit processed foods.'],
+        terms: [{ term: 'DASH', definition: 'Dietary Approaches to Stop Hypertension.' }],
+        quiz: [
+          { question: 'Which diet is specifically designed to lower blood pressure?', options: ['Keto', 'DASH', 'Paleo', 'Atkins'], correct: 1, explanation: 'The DASH diet is designed to lower blood pressure.' },
+        ],
+        references: ['NIH – DASH diet'],
+      },
+      prevention_sleep: {
+        title: 'Sleep',
+        category: 'prevention',
+        objectives: ['Understand the role of sleep in cardiovascular health'],
+        introduction: 'Poor sleep is linked to hypertension and increased cardiovascular risk.',
+        sections: [
+          { heading: 'Sleep Duration', content: 'Adults should aim for 7-9 hours of quality sleep.' },
+          { heading: 'Sleep Apnea', content: 'Untreated sleep apnea increases cardiovascular risk.' },
+        ],
+        keyTakeaways: ['Sleep is important for heart health.', 'Sleep apnea should be treated.'],
+        terms: [{ term: 'Sleep apnea', definition: 'Breathing repeatedly stops and starts during sleep.' }],
+        quiz: [
+          { question: 'How many hours of sleep are recommended for adults?', options: ['4-5', '5-6', '7-9', '10-12'], correct: 2, explanation: 'Adults should get 7-9 hours of sleep.' },
+        ],
+        references: ['AHA – Sleep and heart health'],
+      },
+    };
+
+    // Add explorer visited marker for achievement
+    if (!AppState.lessons['explorer_visited']) {
+      // We'll set it when user visits explorer
+    }
+
+    // ============================================================
+    // 5. QUIZ DATA (Sample Questions)
+    // ============================================================
+    const QUIZ_DATA = {
+      'quiz_anatomy': {
+        title: 'Anatomy Fundamentals',
+        questions: [
+          { question: 'Which chamber receives oxygenated blood from the lungs?', options: ['Right atrium', 'Left atrium', 'Right ventricle', 'Left ventricle'], correct: 1, explanation: 'The left atrium receives oxygenated blood from the pulmonary veins.' },
+          { question: 'What is the largest artery in the body?', options: ['Pulmonary artery', 'Aorta', 'Coronary artery', 'Carotid artery'], correct: 1, explanation: 'The aorta is the largest artery.' },
+          { question: 'How many chambers does the human heart have?', options: ['2', '3', '4', '5'], correct: 2, explanation: 'The human heart has four chambers.' },
+        ],
+      },
+      'quiz_physiology': {
+        title: 'Physiology Basics',
+        questions: [
+          { question: 'What is the normal resting heart rate?', options: ['30-50 bpm', '60-100 bpm', '100-140 bpm', '140-180 bpm'], correct: 1, explanation: 'Normal resting HR is 60-100 bpm.' },
+          { question: 'Which node is the natural pacemaker?', options: ['AV node', 'SA node', 'Bundle of His', 'Purkinje fibers'], correct: 1, explanation: 'The SA node initiates the heartbeat.' },
+        ],
+      },
+      'quiz_risk': {
+        title: 'Risk Factors',
+        questions: [
+          { question: 'Which of the following is a modifiable risk factor?', options: ['Age', 'Family history', 'Smoking', 'Genetics'], correct: 2, explanation: 'Smoking is modifiable.' },
+          { question: 'What does BMI stand for?', options: ['Body Mass Index', 'Blood Metabolic Index', 'Basic Metabolic Indicator', 'Body Muscle Index'], correct: 0, explanation: 'BMI stands for Body Mass Index.' },
+        ],
+      },
+    };
+
+    // ============================================================
+    // 6. FLASHCARD DATA
+    // ============================================================
+    const FLASHCARD_DATA = [
+      { id: 'fc1', term: 'Myocardium', definition: 'The muscular middle layer of the heart wall, responsible for contraction.', category: 'Anatomy' },
+      { id: 'fc2', term: 'Systole', definition: 'The phase of the cardiac cycle when the ventricles contract.', category: 'Physiology' },
+      { id: 'fc3', term: 'Atherosclerosis', definition: 'Buildup of plaque in artery walls, narrowing the lumen.', category: 'Disease' },
+      { id: 'fc4', term: 'Hypertension', definition: 'Persistently elevated blood pressure.', category: 'Disease' },
+      { id: 'fc5', term: 'SA Node', definition: 'Sinoatrial node; the natural pacemaker of the heart.', category: 'Physiology' },
+      { id: 'fc6', term: 'Cardiac Output', definition: 'The volume of blood pumped by the heart per minute (HR × SV).', category: 'Physiology' },
+      { id: 'fc7', term: 'Tricuspid Valve', definition: 'Valve between the right atrium and right ventricle.', category: 'Anatomy' },
+      { id: 'fc8', term: 'LDL', definition: 'Low-density lipoprotein; often called "bad" cholesterol.', category: 'Risk' },
+    ];
+
+    // ============================================================
+    // 7. RESOURCE LIBRARY DATA
+    // ============================================================
+    const RESOURCE_DATA = [
+      { id: 'res1', title: 'WHO – Cardiovascular Diseases', description: 'Fact sheet on cardiovascular diseases from the World Health Organization.', category: 'Article', source: 'World Health Organization', status: 'Reviewed' },
+      { id: 'res2', title: 'AHA – Heart Anatomy', description: 'The American Heart Association’s guide to heart anatomy.', category: 'Article', source: 'American Heart Association', status: 'Reviewed' },
+      { id: 'res3', title: 'CDC – Heart Disease', description: 'Centers for Disease Control and Prevention resources on heart disease.', category: 'Article', source: 'CDC', status: 'Reviewed' },
+      { id: 'res4', title: 'NHS – Cardiovascular Disease', description: 'NHS overview of cardiovascular disease.', category: 'Article', source: 'National Health Service', status: 'Reviewed' },
+      { id: 'res5', title: 'Glossary of Cardiovascular Terms', description: 'A comprehensive glossary of cardiovascular medical terms.', category: 'Glossary', source: 'HeartRisk AI', status: 'Awaiting Review' },
+      { id: 'res6', title: 'Heart Diagram – Interactive', description: 'Interactive heart diagram with labelled structures.', category: 'Diagram', source: 'HeartRisk AI', status: 'Awaiting Review' },
+    ];
+
+    // ============================================================
+    // 8. HEART EXPLORER STRUCTURES
+    // ============================================================
+    const HEART_STRUCTURES = {
+      'right-atrium': { name: 'Right Atrium', location: 'Upper right chamber of the heart', function: 'Receives deoxygenated blood from the body via the vena cavae.', process: 'Pulmonary circulation' },
+      'left-atrium': { name: 'Left Atrium', location: 'Upper left chamber of the heart', function: 'Receives oxygenated blood from the lungs via pulmonary veins.', process: 'Systemic circulation' },
+      'right-ventricle': { name: 'Right Ventricle', location: 'Lower right chamber', function: 'Pumps deoxygenated blood to the lungs through the pulmonary artery.', process: 'Pulmonary circulation' },
+      'left-ventricle': { name: 'Left Ventricle', location: 'Lower left chamber', function: 'Pumps oxygenated blood to the body through the aorta.', process: 'Systemic circulation' },
+      'aorta': { name: 'Aorta', location: 'Large artery arising from the left ventricle', function: 'Distributes oxygenated blood to the body.', process: 'Systemic circulation' },
+      'pulmonary-artery': { name: 'Pulmonary Artery', location: 'Artery from right ventricle to lungs', function: 'Carries deoxygenated blood to the lungs.', process: 'Pulmonary circulation' },
+      'pulmonary-veins': { name: 'Pulmonary Veins', location: 'Veins from lungs to left atrium', function: 'Carry oxygenated blood from lungs to heart.', process: 'Pulmonary circulation' },
+      'superior-vena-cava': { name: 'Superior Vena Cava', location: 'Large vein entering right atrium from above', function: 'Returns deoxygenated blood from upper body.', process: 'Systemic circulation' },
+      'inferior-vena-cava': { name: 'Inferior Vena Cava', location: 'Large vein entering right atrium from below', function: 'Returns deoxygenated blood from lower body.', process: 'Systemic circulation' },
+      'tricuspid-valve': { name: 'Tricuspid Valve', location: 'Between right atrium and right ventricle', function: 'Prevents backflow into right atrium.', process: 'Cardiac cycle' },
+      'mitral-valve': { name: 'Mitral Valve', location: 'Between left atrium and left ventricle', function: 'Prevents backflow into left atrium.', process: 'Cardiac cycle' },
+      'pulmonary-valve': { name: 'Pulmonary Valve', location: 'Between right ventricle and pulmonary artery', function: 'Prevents backflow into right ventricle.', process: 'Cardiac cycle' },
+      'aortic-valve': { name: 'Aortic Valve', location: 'Between left ventricle and aorta', function: 'Prevents backflow into left ventricle.', process: 'Cardiac cycle' },
+    };
+
+    // ============================================================
+    // 9. NAVIGATION CONFIGURATION
+    // ============================================================
+    const NAV_ITEMS = [
+      { id: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard' },
+      { id: 'academy', label: 'Learning Academy', icon: 'book-open' },
+      { id: 'explorer', label: 'Heart Explorer', icon: 'heart' },
+      { id: 'simulations', label: 'Simulations', icon: 'activity' },
+      { id: 'tutor', label: 'AI Tutor', icon: 'message-circle' },
+      { id: 'quizzes', label: 'Quizzes', icon: 'clipboard-check' },
+      { id: 'flashcards', label: 'Flashcards', icon: 'layers' },
+      { id: 'analytics', label: 'Progress & Analytics', icon: 'bar-chart-2' },
+      { id: 'resources', label: 'Resource Library', icon: 'library' },
+      { id: 'achievements', label: 'Achievements', icon: 'award' },
+      { id: 'profile', label: 'Profile', icon: 'user' },
+      { id: 'settings', label: 'Settings', icon: 'settings' },
+    ];
+
+    // ============================================================
+    // 10. VIEW RENDERING FUNCTIONS
+    // ============================================================
+    function renderNavigation() {
+      const desktopNav = document.getElementById('desktopNavList');
+      const mobileNav = document.getElementById('mobileNavList');
+      
+      const navHTML = NAV_ITEMS.map(item => `
+        <li class="nav-item ${AppState.currentView === item.id ? 'active' : ''}" data-view="${item.id}">
+          <i data-lucide="${item.icon}"></i>
+          <span>${item.label}</span>
+        </li>
+      `).join('');
+      
+      if (desktopNav) desktopNav.innerHTML = navHTML;
+      if (mobileNav) mobileNav.innerHTML = navHTML;
+      
+      // Reinitialize icons
+      if (window.lucide) lucide.createIcons();
+      
+      // Add event listeners
+      document.querySelectorAll('.nav-item[data-view]').forEach(el => {
+        el.addEventListener('click', () => {
+          switchView(el.dataset.view);
+          closeMobileMenu();
+        });
+      });
+    }
+
+    function switchView(viewId) {
+      AppState.currentView = viewId;
+      renderNavigation();
+      renderCurrentView();
+      // Scroll to top of main content
+      document.getElementById('mainContent')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function renderCurrentView() {
+      const container = document.getElementById('appViewsContainer');
+      if (!container) return;
+      
+      switch (AppState.currentView) {
+        case 'dashboard': container.innerHTML = renderDashboard(); break;
+        case 'academy': container.innerHTML = renderAcademy(); break;
+        case 'explorer': container.innerHTML = renderExplorer(); break;
+        case 'simulations': container.innerHTML = renderSimulations(); break;
+        case 'tutor': container.innerHTML = renderTutor(); break;
+        case 'quizzes': container.innerHTML = renderQuizzes(); break;
+        case 'flashcards': container.innerHTML = renderFlashcards(); break;
+        case 'analytics': container.innerHTML = renderAnalytics(); break;
+        case 'achievements': container.innerHTML = renderAchievements(); break;
+        case 'resources': container.innerHTML = renderResources(); break;
+        case 'profile': container.innerHTML = renderProfile(); break;
+        case 'settings': container.innerHTML = renderSettings(); break;
+        default: container.innerHTML = renderDashboard();
+      }
+      
+      // Reinitialize icons
+      if (window.lucide) lucide.createIcons();
+      
+      // Attach view-specific event listeners
+      attachViewEventListeners();
+    }
+
+    // ============================================================
+    // 11. VIEW: DASHBOARD
+    // ============================================================
+    function renderDashboard() {
+      const userName = AppState.currentUser?.name || 'Learner';
+      const lessonsCompleted = Object.keys(AppState.lessons).filter(k => k !== 'explorer_visited').length;
+      const quizzesCompleted = Object.keys(AppState.quizzes).length;
+      const avgScore = quizzesCompleted > 0 
+        ? Math.round(Object.values(AppState.quizzes).reduce((a, b) => a + (b.score || 0), 0) / quizzesCompleted) 
+        : 0;
+      const points = AppState.points;
+      const streak = AppState.streak.count || 0;
+      const dailyGoal = AppState.preferences.dailyGoal || 3;
+      const todayProgress = Math.min(lessonsCompleted, dailyGoal);
+      
+      // Get recent activity (last 3 lessons)
+      const recentLessons = Object.entries(AppState.lessons)
+        .filter(([k]) => k !== 'explorer_visited')
+        .slice(-3)
+        .map(([id]) => LESSON_DATA[id] || { title: 'Unknown Lesson' });
+      
+      const recommended = Object.entries(LESSON_DATA)
+        .filter(([id]) => !AppState.lessons[id])
+        .slice(0, 3)
+        .map(([id, data]) => ({ id, title: data.title, category: data.category }));
+      
+      return `
+        <div class="section-header">
+          <div>
+            <h1>Welcome back, ${userName} 👋</h1>
+            <p class="text-muted mt-1">Continue your cardiovascular learning journey.</p>
+          </div>
+          <div class="badge">${AppState.streak.count} day streak 🔥</div>
+        </div>
+        
+        <div class="grid-4 mb-5">
+          <div class="stat-card">
+            <span class="stat-label">Lessons Completed</span>
+            <span class="stat-value">${lessonsCompleted}</span>
+            <div class="progress-bar-bg mt-2">
+              <div class="progress-bar-fill" style="width: ${Math.min(100, (lessonsCompleted / Object.keys(LESSON_DATA).length) * 100)}%"></div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Quizzes Completed</span>
+            <span class="stat-value">${quizzesCompleted}</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Average Score</span>
+            <span class="stat-value">${avgScore}%</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Learning Points</span>
+            <span class="stat-value">${points}</span>
+          </div>
+        </div>
+        
+        <div class="grid-2 mb-5">
+          <div class="card">
+            <h3 class="mb-2">Daily Goal</h3>
+            <p class="text-sm text-muted mb-2">${todayProgress} of ${dailyGoal} lessons today</p>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" style="width: ${(todayProgress / dailyGoal) * 100}%"></div>
+            </div>
+          </div>
+          <div class="card">
+            <h3 class="mb-2">Continue Learning</h3>
+            ${recentLessons.length > 0 ? recentLessons.map(l => `
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-sm">${l.title}</span>
+                <span class="badge">In Progress</span>
+              </div>
+            `).join('') : '<p class="text-sm text-muted">Start a lesson to see your progress here.</p>'}
+          </div>
+        </div>
+        
+        <div class="card">
+          <h3 class="mb-3">Recommended for You</h3>
+          <div class="grid-3">
+            ${recommended.map(r => `
+              <div class="card card-hover" style="padding: 1rem;">
+                <span class="badge">${r.category}</span>
+                <h4 class="mt-2">${r.title}</h4>
+                <button class="btn btn-primary btn-sm mt-3" onclick="startLesson('${r.id}')">Start Learning</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // ============================================================
+    // 12. VIEW: ACADEMY
+    // ============================================================
+    let academyFilter = 'all';
+    let academySearch = '';
+
+    function renderAcademy() {
+      const categories = ['all', 'anatomy', 'physiology', 'disease', 'risk', 'prevention'];
+      const filteredLessons = Object.entries(LESSON_DATA).filter(([id, data]) => {
+        const matchesCategory = academyFilter === 'all' || data.category === academyFilter;
+        const matchesSearch = academySearch === '' || data.title.toLowerCase().includes(academySearch.toLowerCase());
+        return matchesCategory && matchesSearch;
+      });
+      
+      return `
+        <div class="section-header">
+          <h1>Learning Academy</h1>
+          <div class="flex gap-2 items-center" style="flex-wrap: wrap;">
+            <input type="search" id="academySearch" placeholder="Search lessons..." value="${academySearch}" 
+              style="padding: 0.6rem 1rem; border-radius: 2rem; border: 1px solid var(--neutral-200); font-family: inherit;">
+          </div>
+        </div>
+        
+        <div class="flex gap-2 mb-4" style="flex-wrap: wrap;" id="academyFilters">
+          ${categories.map(c => `
+            <button class="btn btn-sm ${academyFilter === c ? 'btn-primary' : 'btn-outline'}" data-filter="${c}">
+              ${c === 'all' ? 'All' : c.charAt(0).toUpperCase() + c.slice(1)}
+            </button>
+          `).join('')}
+        </div>
+        
+        <div class="grid-3">
+          ${filteredLessons.map(([id, data]) => {
+            const completed = AppState.lessons[id] === true;
+            return `
+              <div class="card card-hover" style="display: flex; flex-direction: column;">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="badge">${data.category}</span>
+                  ${completed ? '<span class="text-sm" style="color: #2e7d32;">✓ Completed</span>' : ''}
+                </div>
+                <h3 style="font-size: 1.1rem;">${data.title}</h3>
+                <p class="text-sm text-muted mt-2" style="flex: 1;">${data.introduction.substring(0, 100)}...</p>
+                <button class="btn ${completed ? 'btn-outline' : 'btn-primary'} btn-sm mt-3" 
+                  onclick="startLesson('${id}')">
+                  ${completed ? 'Review Lesson' : 'Start Lesson'}
+                </button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        
+        ${filteredLessons.length === 0 ? `
+          <div class="empty-state">
+            <p>No lessons found matching your criteria.</p>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    // ============================================================
+    // 13. VIEW: HEART EXPLORER
+    // ============================================================
+    let selectedStructure = null;
+
+    function renderExplorer() {
+      // Mark explorer as visited for achievement
+      if (!AppState.lessons['explorer_visited']) {
+        AppState.lessons['explorer_visited'] = true;
+        saveState('lessons', AppState.lessons);
+        checkAchievements();
+      }
+      
+      return `
+        <div class="section-header">
+          <h1>Heart Explorer</h1>
+          <p class="text-muted">Click on any structure to learn more</p>
+        </div>
+        
+        <div class="grid-2" style="grid-template-columns: 1.2fr 1fr;">
+          <div class="heart-svg-container">
+            <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+              <!-- Simplified anatomical heart illustration -->
+              <!-- Right Atrium -->
+              <path id="right-atrium" class="heart-structure" d="M150,120 Q180,80 220,110 Q240,130 230,170 Q200,190 160,170 Q140,150 150,120 Z" />
+              <!-- Left Atrium -->
+              <path id="left-atrium" class="heart-structure" d="M250,110 Q290,90 310,130 Q320,170 290,190 Q250,180 240,150 Q240,130 250,110 Z" />
+              <!-- Right Ventricle -->
+              <path id="right-ventricle" class="heart-structure" d="M150,180 Q190,170 220,200 Q230,250 190,290 Q150,280 140,230 Q140,200 150,180 Z" />
+              <!-- Left Ventricle -->
+              <path id="left-ventricle" class="heart-structure" d="M250,180 Q290,170 310,210 Q320,260 280,300 Q240,290 230,240 Q230,200 250,180 Z" />
+              <!-- Aorta -->
+              <path id="aorta" class="heart-structure" d="M280,130 Q320,100 340,140 Q350,180 320,200" stroke-width="8" fill="none" />
+              <!-- Pulmonary Artery -->
+              <path id="pulmonary-artery" class="heart-structure" d="M160,110 Q130,80 110,120 Q100,150 130,170" stroke-width="7" fill="none" />
+              <!-- Pulmonary Veins (represented as small circles) -->
+              <circle id="pulmonary-veins" class="heart-structure" cx="320" cy="120" r="12" />
+              <circle cx="330" cy="150" r="10" class="heart-structure" />
+              <!-- Superior Vena Cava -->
+              <path id="superior-vena-cava" class="heart-structure" d="M140,90 Q130,120 140,150" stroke-width="9" fill="none" />
+              <!-- Inferior Vena Cava -->
+              <path id="inferior-vena-cava" class="heart-structure" d="M145,250 Q135,300 150,330" stroke-width="9" fill="none" />
+              <!-- Tricuspid Valve -->
+              <path id="tricuspid-valve" class="heart-structure" d="M175,185 Q190,200 205,185" stroke-width="4" fill="none" />
+              <!-- Mitral Valve -->
+              <path id="mitral-valve" class="heart-structure" d="M260,185 Q275,200 290,185" stroke-width="4" fill="none" />
+              <!-- Pulmonary Valve -->
+              <path id="pulmonary-valve" class="heart-structure" d="M165,130 Q180,140 195,130" stroke-width="4" fill="none" />
+              <!-- Aortic Valve -->
+              <path id="aortic-valve" class="heart-structure" d="M275,150 Q290,160 305,150" stroke-width="4" fill="none" />
+              
+              <!-- Labels -->
+              <text class="heart-label" x="130" y="100">RA</text>
+              <text class="heart-label" x="300" y="100">LA</text>
+              <text class="heart-label" x="140" y="210">RV</text>
+              <text class="heart-label" x="300" y="210">LV</text>
+            </svg>
+          </div>
+          
+          <div class="card" id="structureInfo">
+            <h3>Select a Structure</h3>
+            <p class="text-muted mt-2">Click on any part of the heart illustration to explore its anatomy and function.</p>
+          </div>
+        </div>
+        
+        <div class="mt-4">
+          <button class="btn btn-outline btn-sm" id="resetExplorerBtn">
+            <i data-lucide="rotate-ccw"></i> Reset Selection
+          </button>
+        </div>
+      `;
+    }
+
+    // ============================================================
+    // 14. VIEW: SIMULATIONS
+    // ============================================================
+    function renderSimulations() {
+      return `
+        <div class="section-header">
+          <h1>Cardiovascular Simulations</h1>
+        </div>
+        
+        <div class="disclaimer-banner">
+          <strong>Educational Illustrations:</strong> These simulations are for learning purposes only and do not represent clinical measurements or diagnoses.
+        </div>
+        
+        <div class="grid-2">
+          <div class="sim-container">
+            <h3>Blood Circulation</h3>
+            <p class="text-sm text-muted">Animated demonstration of blood flow through the heart and body.</p>
+            <div class="sim-canvas-wrapper" id="circulationSimWrapper">
+              <canvas id="circulationCanvas"></canvas>
+            </div>
+            <div class="sim-controls">
+              <button class="btn btn-primary btn-sm" id="circulationPlayBtn">Play</button>
+              <button class="btn btn-outline btn-sm" id="circulationResetBtn">Reset</button>
+            </div>
+          </div>
+          
+          <div class="sim-container">
+            <h3>Cardiac Electrical Conduction</h3>
+            <p class="text-sm text-muted">Watch the electrical signal travel through the heart.</p>
+            <div class="sim-canvas-wrapper" id="electricalSimWrapper">
+              <canvas id="electricalCanvas"></canvas>
+            </div>
+            <div class="sim-controls">
+              <button class="btn btn-primary btn-sm" id="electricalPlayBtn">Play</button>
+              <button class="btn btn-outline btn-sm" id="electricalResetBtn">Reset</button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="grid-2 mt-4">
+          <div class="sim-container">
+            <h3>Heart Rate & Activity</h3>
+            <p class="text-sm text-muted">Adjust activity intensity to see illustrative heart rate changes.</p>
+            <div class="mt-3">
+              <label for="activitySlider" class="text-sm font-semibold">Activity Intensity: <span id="activityValue">50</span>%</label>
+              <input type="range" id="activitySlider" min="0" max="100" value="50" style="width: 100%;">
+            </div>
+            <div class="mt-3 flex items-center gap-3">
+              <span class="text-sm">Illustrative Heart Rate:</span>
+              <span class="font-bold" id="heartRateDisplay" style="font-size: 1.5rem; color: var(--soft-red);">72</span>
+              <span class="text-sm">bpm</span>
+            </div>
+          </div>
+          
+          <div class="sim-container">
+            <h3>Blood Pressure Education</h3>
+            <p class="text-sm text-muted">Adjust values to understand systolic and diastolic pressure.</p>
+            <div class="mt-3">
+              <label for="systolicSlider" class="text-sm font-semibold">Systolic: <span id="systolicValue">120</span> mmHg</label>
+              <input type="range" id="systolicSlider" min="80" max="200" value="120" style="width: 100%;">
+            </div>
+            <div class="mt-3">
+              <label for="diastolicSlider" class="text-sm font-semibold">Diastolic: <span id="diastolicValue">80</span> mmHg</label>
+              <input type="range" id="diastolicSlider" min="50" max="130" value="80" style="width: 100%;">
+            </div>
+            <div class="mt-3">
+              <p class="text-sm" id="bpExplanation">Normal blood pressure is typically less than 120/80 mmHg.</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ============================================================
+    // 15. VIEW: AI TUTOR
+    // ============================================================
+    function renderTutor() {
+      return `
+        <div class="section-header">
+          <h1>AI Tutor</h1>
+          <button class="btn btn-outline btn-sm" id="clearChatBtn">
+            <i data-lucide="trash-2"></i> Clear Conversation
+          </button>
+        </div>
+        
+        <div class="disclaimer-banner">
+          <strong>Educational Only:</strong> This assistant provides educational information and does not diagnose, treat, or replace professional medical advice.
+        </div>
+        
+        <div class="chat-container">
+          <div class="chat-messages" id="chatMessages">
+            <div class="message assistant">
+              Hello! I'm your cardiovascular learning assistant. Ask me about heart anatomy, physiology, diseases, or risk factors. I'll do my best to help you learn.
+            </div>
+          </div>
+          <div class="chat-input-area">
+            <input type="text" id="chatInput" placeholder="Ask a cardiovascular question..." autocomplete="off">
+            <button class="btn btn-primary" id="chatSendBtn">
+              <i data-lucide="send"></i>
+            </button>
+          </div>
+        </div>
+        
+        <div class="mt-3">
+          <p class="text-sm font-semibold mb-2">Suggested questions:</p>
+          <div class="flex gap-2" style="flex-wrap: wrap;" id="suggestedQuestions">
+            <button class="btn btn-outline btn-sm suggested-q">What is the cardiac cycle?</button>
+            <button class="btn btn-outline btn-sm suggested-q">Explain hypertension</button>
+            <button class="btn btn-outline btn-sm suggested-q">What are heart valves?</button>
+            <button class="btn btn-outline btn-sm suggested-q">How does blood flow through the heart?</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // ============================================================
+    // 16. VIEW: QUIZZES
+    // ============================================================
+    function renderQuizzes() {
+      return `
+        <div class="section-header">
+          <h1>Quizzes & Assessments</h1>
+        </div>
+        
+        <div class="grid-2">
+          ${Object.entries(QUIZ_DATA).map(([id, quiz]) => {
+            const result = AppState.quizzes[id];
+            return `
+              <div class="card card-hover">
+                <div class="flex items-center justify-between">
+                  <h3>${quiz.title}</h3>
+                  ${result ? `<span class="badge">Score: ${result.score}%</span>` : ''}
+                </div>
+                <p class="text-sm text-muted mt-1">${quiz.questions.length} questions</p>
+                <button class="btn btn-primary btn-sm mt-3" onclick="startQuiz('${id}')">
+                  ${result ? 'Retake Quiz' : 'Start Quiz'}
+                </button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // ============================================================
+    // 17. VIEW: FLASHCARDS
+    // ============================================================
+    let currentFlashcardIndex = 0;
+    let flashcardFlipped = false;
+    let flashcardFilter = 'all';
+
+    function renderFlashcards() {
+      const filtered = flashcardFilter === 'all' 
+        ? FLASHCARD_DATA 
+        : FLASHCARD_DATA.filter(fc => fc.category === flashcardFilter);
+      
+      const card = filtered[currentFlashcardIndex] || filtered[0] || null;
+      const categories = ['all', ...new Set(FLASHCARD_DATA.map(fc => fc.category))];
+      
+      return `
+        <div class="section-header">
+          <h1>Flashcards</h1>
+          <p class="text-muted">Click card to flip</p>
+        </div>
+        
+        <div class="flex gap-2 mb-4" style="flex-wrap: wrap;" id="flashcardFilters">
+          ${categories.map(c => `
+            <button class="btn btn-sm ${flashcardFilter === c ? 'btn-primary' : 'btn-outline'}" data-fc-filter="${c}">
+              ${c === 'all' ? 'All' : c}
+            </button>
+          `).join('')}
+        </div>
+        
+        ${card ? `
+          <div class="flashcard ${flashcardFlipped ? 'flipped' : ''}" id="flashcardEl">
+            <div class="flashcard-inner">
+              <div class="flashcard-front">
+                <span class="badge mb-2">${card.category}</span>
+                <h3 style="font-size: 1.5rem;">${card.term}</h3>
+                <p class="text-sm text-muted mt-2">Click to reveal definition</p>
+              </div>
+              <div class="flashcard-back">
+                <p style="font-size: 1.1rem;">${card.definition}</p>
+              </div>
+            </div>
+          </div>
+          
+          <div class="flex items-center justify-between mt-4">
+            <button class="btn btn-outline btn-sm" id="prevFlashcardBtn" ${currentFlashcardIndex === 0 ? 'disabled' : ''}>
+              <i data-lucide="chevron-left"></i> Previous
+            </button>
+            <span class="text-sm text-muted">${currentFlashcardIndex + 1} / ${filtered.length}</span>
+            <button class="btn btn-outline btn-sm" id="nextFlashcardBtn" ${currentFlashcardIndex === filtered.length - 1 ? 'disabled' : ''}>
+              Next <i data-lucide="chevron-right"></i>
+            </button>
+          </div>
+        ` : `
+          <div class="empty-state">
+            <p>No flashcards in this category.</p>
+          </div>
+        `}
+      `;
+    }
+
+    // ============================================================
+    // 18. VIEW: ANALYTICS
+    // ============================================================
+    function renderAnalytics() {
+      const lessonsCompleted = Object.keys(AppState.lessons).filter(k => k !== 'explorer_visited').length;
+      const totalLessons = Object.keys(LESSON_DATA).length;
+      const quizzesCompleted = Object.keys(AppState.quizzes).length;
+      const avgScore = quizzesCompleted > 0 
+        ? Math.round(Object.values(AppState.quizzes).reduce((a, b) => a + (b.score || 0), 0) / quizzesCompleted) 
+        : 0;
+      
+      return `
+        <div class="section-header">
+          <h1>Progress & Analytics</h1>
+        </div>
+        
+        <div class="grid-4 mb-5">
+          <div class="stat-card">
+            <span class="stat-label">Lessons Completed</span>
+            <span class="stat-value">${lessonsCompleted} / ${totalLessons}</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Quizzes Taken</span>
+            <span class="stat-value">${quizzesCompleted}</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Average Score</span>
+            <span class="stat-value">${avgScore}%</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Learning Streak</span>
+            <span class="stat-value">${AppState.streak.count} days</span>
+          </div>
+        </div>
+        
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="mb-3">Topic Completion</h3>
+            <div style="position: relative; height: 250px;">
+              <canvas id="topicChart"></canvas>
+            </div>
+            ${lessonsCompleted === 0 ? '<p class="text-sm text-muted mt-2">Complete lessons to see your topic progress.</p>' : ''}
+          </div>
+          <div class="card">
+            <h3 class="mb-3">Quiz Scores</h3>
+            <div style="position: relative; height: 250px;">
+              <canvas id="quizChart"></canvas>
+            </div>
+            ${quizzesCompleted === 0 ? '<p class="text-sm text-muted mt-2">Take a quiz to see your scores.</p>' : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    // ============================================================
+    // 19. VIEW: ACHIEVEMENTS
+    // ============================================================
+    function renderAchievements() {
+      const allAchievements = [
+        { id: 'first_lesson', name: 'First Lesson', icon: 'book-open', description: 'Complete your first lesson.' },
+        { id: 'heart_explorer', name: 'Heart Explorer', icon: 'heart', description: 'Visit the interactive heart explorer.' },
+        { id: 'quiz_starter', name: 'Quiz Starter', icon: 'clipboard-check', description: 'Complete your first quiz.' },
+        { id: 'anatomy_master', name: 'Anatomy Master', icon: 'brain', description: 'Complete 3 anatomy lessons.' },
+        { id: 'seven_day_learner', name: 'Seven-Day Learner', icon: 'calendar', description: 'Maintain a 7-day learning streak.' },
+        { id: 'cardiovascular_scholar', name: 'Cardiovascular Scholar', icon: 'graduation-cap', description: 'Complete 5 lessons and 3 quizzes.' },
+      ];
+      
+      return `
+        <div class="section-header">
+          <h1>Achievements</h1>
+          <p class="text-muted">${AppState.achievements.length} of ${allAchievements.length} unlocked</p>
+        </div>
+        
+        <div class="grid-2">
+          ${allAchievements.map(a => {
+            const unlocked = AppState.achievements.includes(a.id);
+            return `
+              <div class="achievement-item ${unlocked ? '' : 'locked'}">
+                <div class="achievement-icon">
+                  <i data-lucide="${a.icon}"></i>
+                </div>
+                <div>
+                  <h4 style="font-size: 1rem;">${a.name}</h4>
+                  <p class="text-sm text-muted">${a.description}</p>
+                </div>
+                ${unlocked ? '<span class="badge ml-auto" style="margin-left: auto;">Unlocked</span>' : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // ============================================================
+    // 20. VIEW: RESOURCES
+    // ============================================================
+    let resourceFilter = 'all';
+    let resourceSearch = '';
+
+    function renderResources() {
+      const categories = ['all', 'Article', 'Glossary', 'Diagram'];
+      const filtered = RESOURCE_DATA.filter(r => {
+        const matchesCategory = resourceFilter === 'all' || r.category === resourceFilter;
+        const matchesSearch = resourceSearch === '' || r.title.toLowerCase().includes(resourceSearch.toLowerCase());
+        return matchesCategory && matchesSearch;
+      });
+      
+      return `
+        <div class="section-header">
+          <h1>Resource Library</h1>
+          <input type="search" id="resourceSearch" placeholder="Search resources..." value="${resourceSearch}"
+            style="padding: 0.6rem 1rem; border-radius: 2rem; border: 1px solid var(--neutral-200); font-family: inherit;">
+        </div>
+        
+        <div class="flex gap-2 mb-4" style="flex-wrap: wrap;" id="resourceFilters">
+          ${categories.map(c => `
+            <button class="btn btn-sm ${resourceFilter === c ? 'btn-primary' : 'btn-outline'}" data-res-filter="${c}">
+              ${c === 'all' ? 'All' : c}
+            </button>
+          `).join('')}
+        </div>
+        
+        <div class="grid-2">
+          ${filtered.map(r => {
+            const bookmarked = AppState.bookmarks.includes(r.id);
+            return `
+              <div class="resource-card">
+                <div style="flex: 1;">
+                  <span class="badge">${r.category}</span>
+                  <h4 class="mt-1">${r.title}</h4>
+                  <p class="text-sm text-muted">${r.description}</p>
+                  <div class="flex gap-2 mt-2">
+                    <span class="text-xs text-muted">Source: ${r.source}</span>
+                    <span class="text-xs ${r.status === 'Reviewed' ? '' : 'text-muted'}" style="color: ${r.status === 'Reviewed' ? '#2e7d32' : '#b45309'};">
+                      ${r.status}
+                    </span>
+                  </div>
+                </div>
+                <button class="bookmark-btn ${bookmarked ? 'bookmarked' : ''}" data-bookmark="${r.id}">
+                  <i data-lucide="${bookmarked ? 'bookmark-check' : 'bookmark'}"></i>
+                </button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        
+        ${filtered.length === 0 ? '<div class="empty-state mt-4"><p>No resources found.</p></div>' : ''}
+      `;
+    }
+
+    // ============================================================
+    // 21. VIEW: PROFILE
+    // ============================================================
+    function renderProfile() {
+      const user = AppState.currentUser || { name: 'Learner', email: 'learner@heartrisk.ai' };
+      return `
+        <div class="section-header">
+          <h1>Profile</h1>
+        </div>
+        
+        <div class="card" style="max-width: 600px;">
+          <div class="flex items-center gap-4 mb-4">
+            <div style="width: 64px; height: 64px; border-radius: 50%; background: var(--medical-blue); display: flex; align-items: center; justify-content: center; color: white; font-size: 1.5rem; font-weight: 700;">
+              ${user.name.charAt(0).toUpperCase()}
+            </div>
+            <div>
+              <h3>${user.name}</h3>
+              <p class="text-sm text-muted">${user.email}</p>
+            </div>
+          </div>
+          
+          <div class="mt-4">
+            <label class="text-sm font-semibold">Display Name</label>
+            <input type="text" id="profileNameInput" value="${user.name}" 
+              style="width: 100%; padding: 0.6rem; border-radius: 0.5rem; border: 1px solid var(--neutral-200); margin-top: 0.25rem;">
+          </div>
+          
+          <div class="mt-3">
+            <label class="text-sm font-semibold">Email</label>
+            <input type="email" id="profileEmailInput" value="${user.email}" 
+              style="width: 100%; padding: 0.6rem; border-radius: 0.5rem; border: 1px solid var(--neutral-200); margin-top: 0.25rem;">
+          </div>
+          
+          <button class="btn btn-primary mt-4" id="saveProfileBtn">Save Changes</button>
+        </div>
+      `;
+    }
+
+    // ============================================================
+    // 22. VIEW: SETTINGS
+    // ============================================================
+    function renderSettings() {
+      return `
+        <div class="section-header">
+          <h1>Settings</h1>
+        </div>
+        
+        <div class="card" style="max-width: 600px;">
+          <h3 class="mb-3">Preferences</h3>
+          
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <p class="font-semibold text-sm">Daily Learning Goal</p>
+              <p class="text-xs text-muted">Number of lessons per day</p>
+            </div>
+            <select id="dailyGoalSelect" style="padding: 0.4rem 0.8rem; border-radius: 0.5rem; border: 1px solid var(--neutral-200);">
+              ${[1,2,3,4,5].map(n => `<option value="${n}" ${AppState.preferences.dailyGoal === n ? 'selected' : ''}>${n}</option>`).join('')}
+            </select>
+          </div>
+          
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <p class="font-semibold text-sm">Notifications</p>
+              <p class="text-xs text-muted">Receive learning reminders</p>
+            </div>
+            <input type="checkbox" id="notificationsToggle" ${AppState.preferences.notifications ? 'checked' : ''}>
+          </div>
+          
+          <hr class="mt-4 mb-4" style="border: none; border-top: 1px solid var(--neutral-200);">
+          
+          <h3 class="mb-3">Data Management</h3>
+          <p class="text-sm text-muted mb-3">Reset all locally stored demonstration data. This cannot be undone.</p>
+          <button class="btn btn-soft-red" id="resetDataBtn">
+            <i data-lucide="alert-triangle"></i> Reset All Data
+          </button>
+        </div>
+      `;
+    }
+
+    // ============================================================
+    // 23. LESSON MODAL
+    // ============================================================
+    function startLesson(lessonId) {
+      const lesson = LESSON_DATA[lessonId];
+      if (!lesson) return;
+      
+      const modal = document.createElement('div');
+      modal.style.cssText = 'position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 1rem;';
+      modal.id = 'lessonModal';
+      
+      const isCompleted = AppState.lessons[lessonId] === true;
+      
+      modal.innerHTML = `
+        <div style="background: white; border-radius: 1.5rem; max-width: 800px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 2rem; position: relative;">
+          <button class="btn btn-outline btn-sm" style="position: absolute; top: 1rem; right: 1rem;" onclick="document.getElementById('lessonModal').remove()">
+            <i data-lucide="x"></i>
+          </button>
+          
+          <span class="badge mb-2">${lesson.category}</span>
+          <h2 style="font-size: 1.8rem; margin-bottom: 0.5rem;">${lesson.title}</h2>
+          
+          <div class="mt-4">
+            <h4 class="mb-2">Learning Objectives</h4>
+            <ul style="padding-left: 1.5rem;">
+              ${lesson.objectives.map(o => `<li class="text-sm text-muted mb-1">${o}</li>`).join('')}
+            </ul>
+          </div>
+          
+          <div class="mt-4">
+            <h4 class="mb-2">Introduction</h4>
+            <p class="text-sm">${lesson.introduction}</p>
+          </div>
+          
+          ${lesson.sections.map(s => `
+            <div class="mt-4">
+              <h4 class="mb-2">${s.heading}</h4>
+              <p class="text-sm">${s.content}</p>
+            </div>
+          `).join('')}
+          
+          <div class="mt-4">
+            <h4 class="mb-2">Key Takeaways</h4>
+            <ul style="padding-left: 1.5rem;">
+              ${lesson.keyTakeaways.map(k => `<li class="text-sm mb-1">${k}</li>`).join('')}
+            </ul>
+          </div>
+          
+          <div class="mt-4">
+            <h4 class="mb-2">Important Terminology</h4>
+            <div class="grid-2">
+              ${lesson.terms.map(t => `
+                <div class="card" style="padding: 0.75rem;">
+                  <p class="font-semibold text-sm">${t.term}</p>
+                  <p class="text-xs text-muted">${t.definition}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          
+          <div class="mt-4">
+            <h4 class="mb-2">Knowledge Check</h4>
+            ${lesson.quiz.map((q, qi) => `
+              <div class="card" style="padding: 1rem; margin-bottom: 0.5rem;">
+                <p class="font-semibold text-sm mb-2">${qi + 1}. ${q.question}</p>
+                ${q.options.map((opt, oi) => `
+                  <button class="quiz-option lesson-quiz-option" data-question="${qi}" data-option="${oi}">
+                    ${opt}
+                  </button>
+                `).join('')}
+                <div class="lesson-quiz-feedback hidden" data-feedback="${qi}"></div>
+              </div>
+            `).join('')}
+          </div>
+          
+          <div class="mt-4">
+            <h4 class="mb-2">References</h4>
+            <ul style="padding-left: 1.5rem;">
+              ${lesson.references.map(r => `<li class="text-sm text-muted mb-1">${r}</li>`).join('')}
+            </ul>
+          </div>
+          
+          <div class="mt-5 flex gap-3">
+            <button class="btn btn-primary" id="completeLessonBtn" ${isCompleted ? 'disabled' : ''}>
+              ${isCompleted ? '✓ Already Completed' : 'Mark as Complete'}
+            </button>
+            <button class="btn btn-outline" onclick="document.getElementById('lessonModal').remove()">Close</button>
+          </div>
+        </div>
+      `;
+      
+      document.body.appendChild(modal);
+      if (window.lucide) lucide.createIcons();
+      
+      // Attach quiz option listeners
+      modal.querySelectorAll('.lesson-quiz-option').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qIndex = parseInt(btn.dataset.question);
+          const oIndex = parseInt(btn.dataset.option);
+          const q = lesson.quiz[qIndex];
+          const feedback = modal.querySelector(`[data-feedback="${qIndex}"]`);
+          
+          // Disable all options for this question
+          modal.querySelectorAll(`.lesson-quiz-option[data-question="${qIndex}"]`).forEach(b => {
+            b.disabled = true;
+            if (parseInt(b.dataset.option) === q.correct) b.classList.add('correct');
+          });
+          
+          if (oIndex !== q.correct) {
+            btn.classList.add('incorrect');
+          }
+          
+          feedback.classList.remove('hidden');
+          feedback.innerHTML = `<p class="text-sm mt-2" style="color: ${oIndex === q.correct ? '#2e7d32' : 'var(--soft-red)'};">
+            ${oIndex === q.correct ? '✓ Correct!' : '✗ Incorrect.'} ${q.explanation}
+          </p>`;
+        });
+      });
+      
+      // Complete lesson button
+      document.getElementById('completeLessonBtn').addEventListener('click', () => {
+        if (!AppState.lessons[lessonId]) {
+          AppState.lessons[lessonId] = true;
+          saveState('lessons', AppState.lessons);
+          addPoints(10);
+          updateStreak();
+          checkAchievements();
+          showToast('Lesson completed! +10 points', 'success');
+          modal.remove();
+          renderCurrentView();
+        }
+      });
+    }
+
+    // ============================================================
+    // 24. QUIZ MODAL
+    // ============================================================
+    function startQuiz(quizId) {
+      const quiz = QUIZ_DATA[quizId];
+      if (!quiz) return;
+      
+      let currentQ = 0;
+      let answers = new Array(quiz.questions.length).fill(null);
+      
+      const modal = document.createElement('div');
+      modal.style.cssText = 'position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 1rem;';
+      modal.id = 'quizModal';
+      
+      function renderQuizQuestion() {
+        const q = quiz.questions[currentQ];
+        modal.innerHTML = `
+          <div style="background: white; border-radius: 1.5rem; max-width: 700px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 2rem; position: relative;">
+            <button class="btn btn-outline btn-sm" style="position: absolute; top: 1rem; right: 1rem;" onclick="document.getElementById('quizModal').remove()">
+              <i data-lucide="x"></i>
+            </button>
+            
+            <div class="flex items-center justify-between mb-4">
+              <h2>${quiz.title}</h2>
+              <span class="badge">Question ${currentQ + 1} / ${quiz.questions.length}</span>
+            </div>
+            
+            <div class="progress-bar-bg mb-4">
+              <div class="progress-bar-fill" style="width: ${((currentQ) / quiz.questions.length) * 100}%"></div>
+            </div>
+            
+            <p class="font-semibold mb-3" style="font-size: 1.1rem;">${q.question}</p>
+            
+            ${q.options.map((opt, i) => `
+              <button class="quiz-option quiz-answer-btn ${answers[currentQ] === i ? 'selected' : ''}" data-option="${i}">
+                ${opt}
+              </button>
+            `).join('')}
+            
+            <div class="flex justify-between mt-4">
+              <button class="btn btn-outline" id="quizPrevBtn" ${currentQ === 0 ? 'disabled' : ''}>Previous</button>
+              ${currentQ === quiz.questions.length - 1 
+                ? '<button class="btn btn-primary" id="quizSubmitBtn">Submit Quiz</button>'
+                : '<button class="btn btn-primary" id="quizNextBtn">Next</button>'
+              }
+            </div>
+          </div>
+        `;
+        
+        if (window.lucide) lucide.createIcons();
+        
+        // Attach answer listeners
+        modal.querySelectorAll('.quiz-answer-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            answers[currentQ] = parseInt(btn.dataset.option);
+            modal.querySelectorAll('.quiz-answer-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+          });
+        });
+        
+        // Navigation
+        const prevBtn = modal.querySelector('#quizPrevBtn');
+        if (prevBtn) prevBtn.addEventListener('click', () => { currentQ--; renderQuizQuestion(); });
+        
+        const nextBtn = modal.querySelector('#quizNextBtn');
+        if (nextBtn) nextBtn.addEventListener('click', () => { currentQ++; renderQuizQuestion(); });
+        
+        const submitBtn = modal.querySelector('#quizSubmitBtn');
+        if (submitBtn) submitBtn.addEventListener('click', () => {
+          // Calculate score
+          let correct = 0;
+          quiz.questions.forEach((q, i) => {
+            if (answers[i] === q.correct) correct++;
+          });
+          const score = Math.round((correct / quiz.questions.length) * 100);
+          
+          // Save result
+          AppState.quizzes[quizId] = { score, date: new Date().toISOString(), answers };
+          saveState('quizzes', AppState.quizzes);
+          addPoints(score > 70 ? 20 : 10);
+          updateStreak();
+          checkAchievements();
+          
+          // Show result
+          modal.innerHTML = `
+            <div style="background: white; border-radius: 1.5rem; max-width: 500px; width: 100%; padding: 2rem; text-align: center;">
+              <h2 class="mb-2">Quiz Complete!</h2>
+              <p style="font-size: 3rem; font-weight: 700; color: ${score >= 70 ? '#2e7d32' : 'var(--soft-red)'};">${score}%</p>
+              <p class="text-muted mb-4">${correct} out of ${quiz.questions.length} correct</p>
+              
+              <div class="text-left mt-4">
+                ${quiz.questions.map((q, i) => `
+                  <div class="card mb-2" style="padding: 0.75rem; border-left: 4px solid ${answers[i] === q.correct ? '#2e7d32' : 'var(--soft-red)'};">
+                    <p class="text-sm font-semibold">${i+1}. ${q.question}</p>
+                    <p class="text-xs text-muted mt-1">Your answer: ${q.options[answers[i]] || 'Not answered'}</p>
+                    ${answers[i] !== q.correct ? `<p class="text-xs" style="color: #2e7d32;">Correct: ${q.options[q.correct]}</p>` : ''}
+                    <p class="text-xs text-muted mt-1">${q.explanation}</p>
+                  </div>
+                `).join('')}
+              </div>
+              
+              <button class="btn btn-primary mt-4" onclick="document.getElementById('quizModal').remove(); renderCurrentView();">Done</button>
+            </div>
+          `;
+        });
+      }
+      
+      document.body.appendChild(modal);
+      renderQuizQuestion();
+    }
+
+    // ============================================================
+    // 25. AI TUTOR FALLBACK SYSTEM
+    // ============================================================
+    const FALLBACK_RESPONSES = {
+      'cardiac cycle': 'The cardiac cycle consists of two main phases: diastole (relaxation and filling) and systole (contraction and ejection). During diastole, the heart chambers fill with blood. During systole, the ventricles contract and pump blood out.',
+      'hypertension': 'Hypertension, or high blood pressure, is persistently elevated blood pressure. It is often called the "silent killer" because it may have no symptoms. It increases the risk of heart disease, stroke, and kidney disease. Normal blood pressure is typically less than 120/80 mmHg.',
+      'heart valves': 'The heart has four valves: the tricuspid valve (between right atrium and right ventricle), the pulmonary valve (between right ventricle and pulmonary artery), the mitral valve (between left atrium and left ventricle), and the aortic valve (between left ventricle and aorta). They ensure one-way blood flow.',
+      'blood flow': 'Deoxygenated blood enters the right atrium via the vena cavae, flows through the tricuspid valve into the right ventricle, then through the pulmonary valve into the pulmonary artery to the lungs. Oxygenated blood returns via pulmonary veins to the left atrium, flows through the mitral valve into the left ventricle, then through the aortic valve into the aorta to the body.',
+      'default': 'I\'m a fallback educational assistant with a limited knowledge base. I can answer questions about: cardiac cycle, hypertension, heart valves, and blood flow. For other topics, please consult reliable medical resources such as the American Heart Association or the World Health Organization. Remember, I provide educational information only, not medical advice.'
+    };
+
+    function getFallbackResponse(message) {
+      const lower = message.toLowerCase();
+      for (const [key, response] of Object.entries(FALLBACK_RESPONSES)) {
+        if (key !== 'default' && lower.includes(key)) {
+          return response;
+        }
+      }
+      return FALLBACK_RESPONSES.default;
+    }
+
+    async function handleChatSend() {
+      const input = document.getElementById('chatInput');
+      if (!input) return;
+      const message = input.value.trim();
+      if (!message) return;
+      
+      input.value = '';
+      
+      // Add user message
+      const messagesContainer = document.getElementById('chatMessages');
+      const userMsg = document.createElement('div');
+      userMsg.className = 'message user';
+      userMsg.textContent = message;
+      messagesContainer.appendChild(userMsg);
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      
+      // Add typing indicator
+      const typingEl = document.createElement('div');
+      typingEl.className = 'message assistant typing';
+      typingEl.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+      typingEl.id = 'typingIndicator';
+      messagesContainer.appendChild(typingEl);
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      
+      // Simulate delay then respond
+      setTimeout(() => {
+        typingEl.remove();
+        const response = getFallbackResponse(message);
+        const assistantMsg = document.createElement('div');
+        assistantMsg.className = 'message assistant';
+        assistantMsg.textContent = response;
+        messagesContainer.appendChild(assistantMsg);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      }, 800 + Math.random() * 700);
+    }
+
+    // ============================================================
+    // 26. EVENT LISTENERS & INITIALIZATION
+    // ============================================================
+    function attachViewEventListeners() {
+      // Academy filters
+      document.querySelectorAll('#academyFilters .btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          academyFilter = btn.dataset.filter;
+          renderCurrentView();
+        });
+      });
+      
+      // Academy search
+      const academySearchInput = document.getElementById('academySearch');
+      if (academySearchInput) {
+        academySearchInput.addEventListener('input', (e) => {
+          academySearch = e.target.value;
+          renderCurrentView();
+        });
+      }
+      
+      // Heart explorer structures
+      document.querySelectorAll('.heart-structure').forEach(el => {
+        el.addEventListener('click', () => {
+          document.querySelectorAll('.heart-structure').forEach(s => s.classList.remove('selected'));
+          el.classList.add('selected');
+          const structureId = el.id;
+          const structure = HEART_STRUCTURES[structureId];
+          const infoPanel = document.getElementById('structureInfo');
+          if (infoPanel && structure) {
+            infoPanel.innerHTML = `
+              <h3>${structure.name}</h3>
+              <p class="text-sm text-muted mt-2"><strong>Location:</strong> ${structure.location}</p>
+              <p class="text-sm text-muted mt-2"><strong>Function:</strong> ${structure.function}</p>
+              <p class="text-sm text-muted mt-2"><strong>Related Process:</strong> ${structure.process}</p>
+            `;
+          }
+        });
+      });
+      
+      // Reset explorer
+      const resetBtn = document.getElementById('resetExplorerBtn');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          document.querySelectorAll('.heart-structure').forEach(s => s.classList.remove('selected'));
+          const infoPanel = document.getElementById('structureInfo');
+          if (infoPanel) {
+            infoPanel.innerHTML = '<h3>Select a Structure</h3><p class="text-muted mt-2">Click on any part of the heart illustration to explore its anatomy and function.</p>';
+          }
+        });
+      }
+      
+      // Simulations
+      initSimulations();
+      
+      // AI Tutor
+      const chatSendBtn = document.getElementById('chatSendBtn');
+      if (chatSendBtn) {
+        chatSendBtn.addEventListener('click', handleChatSend);
+      }
+      
+      const chatInput = document.getElementById('chatInput');
+      if (chatInput) {
+        chatInput.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') handleChatSend();
+        });
+      }
+      
+      // Suggested questions
+      document.querySelectorAll('.suggested-q').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const input = document.getElementById('chatInput');
+          if (input) {
+            input.value = btn.textContent;
+            handleChatSend();
+          }
+        });
+      });
+      
+      // Clear chat
+      const clearChatBtn = document.getElementById('clearChatBtn');
+      if (clearChatBtn) {
+        clearChatBtn.addEventListener('click', () => {
+          const messagesContainer = document.getElementById('chatMessages');
+          if (messagesContainer) {
+            messagesContainer.innerHTML = '<div class="message assistant">Hello! I\'m your cardiovascular learning assistant. Ask me about heart anatomy, physiology, diseases, or risk factors.</div>';
+          }
+        });
+      }
+      
+      // Flashcards
+      const flashcardEl = document.getElementById('flashcardEl');
+      if (flashcardEl) {
+        flashcardEl.addEventListener('click', () => {
+          flashcardFlipped = !flashcardFlipped;
+          renderCurrentView();
+        });
+      }
+      
+      document.querySelectorAll('[data-fc-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          flashcardFilter = btn.dataset.fcFilter;
+          currentFlashcardIndex = 0;
+          flashcardFlipped = false;
+          renderCurrentView();
+        });
+      });
+      
+      const prevFcBtn = document.getElementById('prevFlashcardBtn');
+      if (prevFcBtn) {
+        prevFcBtn.addEventListener('click', () => {
+          if (currentFlashcardIndex > 0) {
+            currentFlashcardIndex--;
+            flashcardFlipped = false;
+            renderCurrentView();
+          }
+        });
+      }
+      
+      const nextFcBtn = document.getElementById('nextFlashcardBtn');
+      if (nextFcBtn) {
+        nextFcBtn.addEventListener('click', () => {
+          const filtered = flashcardFilter === 'all' ? FLASHCARD_DATA : FLASHCARD_DATA.filter(fc => fc.category === flashcardFilter);
+          if (currentFlashcardIndex < filtered.length - 1) {
+            currentFlashcardIndex++;
+            flashcardFlipped = false;
+            renderCurrentView();
+          }
+        });
+      }
+      
+      // Resources
+      document.querySelectorAll('#resourceFilters .btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          resourceFilter = btn.dataset.resFilter;
+          renderCurrentView();
+        });
+      });
+      
+      const resourceSearchInput = document.getElementById('resourceSearch');
+      if (resourceSearchInput) {
+        resourceSearchInput.addEventListener('input', (e) => {
+          resourceSearch = e.target.value;
+          renderCurrentView();
+        });
+      }
+      
+      document.querySelectorAll('[data-bookmark]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.bookmark;
+          const index = AppState.bookmarks.indexOf(id);
+          if (index > -1) {
+            AppState.bookmarks.splice(index, 1);
+          } else {
+            AppState.bookmarks.push(id);
+          }
+          saveState('bookmarks', AppState.bookmarks);
+          renderCurrentView();
+        });
+      });
+      
+      // Profile save
+      const saveProfileBtn = document.getElementById('saveProfileBtn');
+      if (saveProfileBtn) {
+        saveProfileBtn.addEventListener('click', () => {
+          const name = document.getElementById('profileNameInput').value.trim();
+          const email = document.getElementById('profileEmailInput').value.trim();
+          if (name) {
+            AppState.currentUser = { ...AppState.currentUser, name, email };
+            StorageManager.set(StorageManager.KEYS.USER, AppState.currentUser);
+            showToast('Profile updated successfully', 'success');
+            renderCurrentView();
+          }
+        });
+      }
+      
+      // Settings
+      const dailyGoalSelect = document.getElementById('dailyGoalSelect');
+      if (dailyGoalSelect) {
+        dailyGoalSelect.addEventListener('change', (e) => {
+          AppState.preferences.dailyGoal = parseInt(e.target.value);
+          saveState('preferences', AppState.preferences);
+          showToast('Daily goal updated', 'success');
+        });
+      }
+      
+      const notificationsToggle = document.getElementById('notificationsToggle');
+      if (notificationsToggle) {
+        notificationsToggle.addEventListener('change', (e) => {
+          AppState.preferences.notifications = e.target.checked;
+          saveState('preferences', AppState.preferences);
+        });
+      }
+      
+      const resetDataBtn = document.getElementById('resetDataBtn');
+      if (resetDataBtn) {
+        resetDataBtn.addEventListener('click', () => {
+          if (confirm('Are you sure you want to reset all demonstration data? This cannot be undone.')) {
+            StorageManager.resetAll();
+            AppState.lessons = {};
+            AppState.quizzes = {};
+            AppState.points = 0;
+            AppState.achievements = [];
+            AppState.streak = { count: 0, lastDate: null };
+            AppState.bookmarks = [];
+            AppState.preferences = { theme: 'light', notifications: true, dailyGoal: 3 };
+            saveState('lessons', {});
+            saveState('quizzes', {});
+            saveState('points', 0);
+            saveState('achievements', []);
+            saveState('streak', { count: 0, lastDate: null });
+            saveState('bookmarks', []);
+            saveState('preferences', { theme: 'light', notifications: true, dailyGoal: 3 });
+            showToast('All data reset', 'success');
+            renderCurrentView();
+          }
+        });
+      }
+    }
+
+    // ============================================================
+    // 27. SIMULATION IMPLEMENTATIONS
+    // ============================================================
+    function initSimulations() {
+      // Circulation simulation
+      const circCanvas = document.getElementById('circulationCanvas');
+      if (circCanvas) {
+        const ctx = circCanvas.getContext('2d');
+        const wrapper = circCanvas.parentElement;
+        circCanvas.width = wrapper.clientWidth || 600;
+        circCanvas.height = wrapper.clientHeight || 340;
+        
+        let particles = [];
+        let playing = false;
+        let animFrame;
+        
+        function createParticles() {
+          particles = [];
+          for (let i = 0; i < 30; i++) {
+            particles.push({
+              x: 50 + Math.random() * 100,
+              y: 50 + Math.random() * 200,
+              speed: 0.5 + Math.random() * 1.5,
+              phase: Math.random() * Math.PI * 2,
+              radius: 3 + Math.random() * 4,
+            });
+          }
+        }
+        
+        function drawCirculation() {
+          ctx.clearRect(0, 0, circCanvas.width, circCanvas.height);
+          
+          // Draw simplified heart and body
+          ctx.fillStyle = '#f0e8e8';
+          ctx.strokeStyle = '#b0a0a0';
+          ctx.lineWidth = 2;
+          // Heart
+          ctx.beginPath();
+          ctx.ellipse(circCanvas.width * 0.35, circCanvas.height * 0.5, 60, 70, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          
+          // Body
+          ctx.beginPath();
+          ctx.ellipse(circCanvas.width * 0.75, circCanvas.height * 0.5, 50, 80, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          
+          // Label
+          ctx.fillStyle = '#475569';
+          ctx.font = '14px Inter, sans-serif';
+          ctx.fillText('Heart', circCanvas.width * 0.35 - 20, circCanvas.height * 0.5 - 80);
+          ctx.fillText('Body', circCanvas.width * 0.75 - 15, circCanvas.height * 0.5 - 90);
+          
+          // Draw particles
+          particles.forEach(p => {
+            p.x += p.speed;
+            if (p.x > circCanvas.width * 0.7) {
+              p.x = circCanvas.width * 0.3;
+              p.y = 50 + Math.random() * 200;
+            }
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(217, 79, 79, ${0.3 + Math.sin(p.phase) * 0.2})`;
+            ctx.fill();
+          });
+          
+          if (playing) {
+            animFrame = requestAnimationFrame(drawCirculation);
+          }
+        }
+        
+        document.getElementById('circulationPlayBtn')?.addEventListener('click', () => {
+          playing = !playing;
+          if (playing) {
+            if (particles.length === 0) createParticles();
+            drawCirculation();
+          } else {
+            cancelAnimationFrame(animFrame);
+          }
+        });
+        
+        document.getElementById('circulationResetBtn')?.addEventListener('click', () => {
+          playing = false;
+          cancelAnimationFrame(animFrame);
+          createParticles();
+          drawCirculation();
+        });
+        
+        createParticles();
+        drawCirculation();
+      }
+      
+      // Electrical simulation
+      const elecCanvas = document.getElementById('electricalCanvas');
+      if (elecCanvas) {
+        const ctx = elecCanvas.getContext('2d');
+        const wrapper = elecCanvas.parentElement;
+        elecCanvas.width = wrapper.clientWidth || 600;
+        elecCanvas.height = wrapper.clientHeight || 340;
+        
+        let elecPlaying = false;
+        let elecAnimFrame;
+        let signalPos = 0;
+        
+        function drawElectrical() {
+          ctx.clearRect(0, 0, elecCanvas.width, elecCanvas.height);
+          
+          // Draw heart outline
+          ctx.strokeStyle = '#b0a0a0';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.ellipse(elecCanvas.width * 0.5, elecCanvas.height * 0.55, 80, 90, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          
+          // Draw nodes
+          const saX = elecCanvas.width * 0.5 - 30;
+          const saY = elecCanvas.height * 0.35;
+          const avX = elecCanvas.width * 0.5 + 20;
+          const avY = elecCanvas.height * 0.5;
+          
+          ctx.fillStyle = '#1e6f9f';
+          ctx.beginPath();
+          ctx.arc(saX, saY, 8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#475569';
+          ctx.font = '12px Inter, sans-serif';
+          ctx.fillText('SA', saX - 10, saY - 12);
+          
+          ctx.fillStyle = '#1e6f9f';
+          ctx.beginPath();
+          ctx.arc(avX, avY, 8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#475569';
+          ctx.fillText('AV', avX + 12, avY - 8);
+          
+          // Draw signal
+          if (elecPlaying) {
+            signalPos += 0.02;
+            if (signalPos > 1) signalPos = 0;
+            
+            const sigX = saX + (avX - saX) * Math.min(signalPos * 2, 1);
+            const sigY = saY + (avY - saY) * Math.min(signalPos * 2, 1);
+            
+            ctx.fillStyle = '#d94f4f';
+            ctx.beginPath();
+            ctx.arc(sigX, sigY, 6, 0, Math.PI * 2);
+            ctx.fill();
+            
+            elecAnimFrame = requestAnimationFrame(drawElectrical);
+          }
+        }
+        
+        document.getElementById('electricalPlayBtn')?.addEventListener('click', () => {
+          elecPlaying = !elecPlaying;
+          if (elecPlaying) drawElectrical();
+          else cancelAnimationFrame(elecAnimFrame);
+        });
+        
+        document.getElementById('electricalResetBtn')?.addEventListener('click', () => {
+          elecPlaying = false;
+          cancelAnimationFrame(elecAnimFrame);
+          signalPos = 0;
+          drawElectrical();
+        });
+        
+        drawElectrical();
+      }
+      
+      // Heart rate slider
+      const activitySlider = document.getElementById('activitySlider');
+      const activityValue = document.getElementById('activityValue');
+      const heartRateDisplay = document.getElementById('heartRateDisplay');
+      
+      if (activitySlider) {
+        activitySlider.addEventListener('input', (e) => {
+          const val = parseInt(e.target.value);
+          if (activityValue) activityValue.textContent = val;
+          const hr = Math.round(60 + (val / 100) * 100);
+          if (heartRateDisplay) heartRateDisplay.textContent = hr;
+        });
+      }
+      
+      // Blood pressure sliders
+      const systolicSlider = document.getElementById('systolicSlider');
+      const diastolicSlider = document.getElementById('diastolicSlider');
+      const systolicValue = document.getElementById('systolicValue');
+      const diastolicValue = document.getElementById('diastolicValue');
+      const bpExplanation = document.getElementById('bpExplanation');
+      
+      function updateBPExplanation() {
+        if (!systolicSlider || !diastolicSlider) return;
+        const sys = parseInt(systolicSlider.value);
+        const dia = parseInt(diastolicSlider.value);
+        if (systolicValue) systolicValue.textContent = sys;
+        if (diastolicValue) diastolicValue.textContent = dia;
+        
+        if (bpExplanation) {
+          if (sys < 120 && dia < 80) {
+            bpExplanation.textContent = 'Normal blood pressure is typically less than 120/80 mmHg.';
+          } else if (sys >= 130 || dia >= 80) {
+            bpExplanation.textContent = 'Elevated blood pressure: systolic ≥130 or diastolic ≥80 mmHg. Consult a healthcare professional for guidance.';
+          } else {
+            bpExplanation.textContent = 'Blood pressure values are illustrative. Normal range is <120/80 mmHg.';
+          }
+        }
+      }
+      
+      if (systolicSlider) systolicSlider.addEventListener('input', updateBPExplanation);
+      if (diastolicSlider) diastolicSlider.addEventListener('input', updateBPExplanation);
+    }
+
+    // ============================================================
+    // 28. MOBILE MENU HANDLING
+    // ============================================================
+    function closeMobileMenu() {
+      const panel = document.getElementById('mobileMenuPanel');
+      if (panel) panel.classList.remove('open');
+    }
+
+    // ============================================================
+    // 29. INITIALIZATION
+    // ============================================================
+    function initApp() {
+      // Set up mobile menu
+      const hamburgerBtn = document.getElementById('hamburgerBtn');
+      const mobileMenuPanel = document.getElementById('mobileMenuPanel');
+      const mobileMenuClose = document.getElementById('mobileMenuClose');
+      
+      if (hamburgerBtn) {
+        hamburgerBtn.addEventListener('click', () => {
+          mobileMenuPanel.classList.add('open');
+        });
+      }
+      
+      if (mobileMenuClose) {
+        mobileMenuClose.addEventListener('click', closeMobileMenu);
+      }
+      
+      // Set up logout
+      const sidebarLogoutBtn = document.getElementById('sidebarLogoutBtn');
+      if (sidebarLogoutBtn) {
+        sidebarLogoutBtn.addEventListener('click', () => {
+          AppState.currentUser = null;
+          StorageManager.remove(StorageManager.KEYS.USER);
+          showToast('Logged out', 'info');
+          // In a real app, redirect to login. For demo, just reset.
+        });
+      }
+      
+      // Render initial view
+      renderNavigation();
+      renderCurrentView();
+      
+      // Check for daily streak on load
+      updateStreak();
+      
+      // Re-render dashboard after streak update
+      if (AppState.currentView === 'dashboard') {
+        renderCurrentView();
+      }
+      
+      // Initialize icons
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Start the application when DOM is ready
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+
+    // Expose functions needed for inline event handlers
+    window.startLesson = startLesson;
+    window.startQuiz = startQuiz;
+    window.switchView = switchView;
+    window.renderCurrentView = renderCurrentView;
+  </script>
+</body>
+  </html>
